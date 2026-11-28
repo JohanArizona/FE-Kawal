@@ -1,0 +1,2 @@
+Plus Jakarta Sans dan Geist dilisensikan dengan SIL Open Font License 1.1.
+Font disimpan lokal supaya build tidak bergantung pada koneksi ke Google Fonts.

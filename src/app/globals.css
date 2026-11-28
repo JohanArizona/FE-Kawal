@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+/*
+ * Token desain Kawal, disalin dari Figma halaman "Revisi · Design System"
+ * (koleksi variabel "Revisi / Primitives" dan "Revisi / Tokens", serta gaya teks "Revisi/*").
+ * Jangan menulis warna hex langsung di komponen. Pakai kelas dari token ini,
+ * misalnya bg-brand, text-fg-secondary, border-line, rounded-md, text-h2.
+ */
+@theme {
+  /* Primitives merah dan navy (dipakai bila token semantik belum cukup) */
+  --color-red-50: #fcf2f1;
+  --color-red-100: #f8e0dd;
+  --color-red-200: #efbdb8;
+  --color-red-300: #e2928a;
+  --color-red-400: #d3645b;
+  --color-red-500: #c9423a;
+  --color-red-600: #bf3027;
+  --color-red-700: #9c261f;
+  --color-red-800: #781d18;
+  --color-red-900: #541411;
+
+  --color-navy-50: #f3f5f8;
+  --color-navy-100: #e4e8ee;
+  --color-navy-200: #c8d0dc;
+  --color-navy-300: #9da9bc;
+  --color-navy-400: #6e7d96;
+  --color-navy-500: #465673;
+  --color-navy-600: #28395a;
+  --color-navy-700: #13294d;
+  --color-navy-800: #082247;
+  --color-navy-900: #001c42;
+  --color-navy-950: #00122b;
+
+  /* Latar (color/bg/*) */
+  --color-subtle: #fafafa;
+  --color-muted: #efefef;
+  --color-inverse: #001c42;
+  --color-brand: #bf3027;
+  --color-brand-hover: #9c261f;
+  --color-brand-subtle: #fcf2f1;
+  --color-brand-muted: #f8e0dd;
+  --color-success: #1e7b4f;
+  --color-success-subtle: #e8f3ec;
+  --color-warning: #b7791f;
+  --color-warning-strong: #8a5a14;
+  --color-warning-subtle: #fbf3e6;
+
+  /* Teks (color/text/*). Contoh: text-fg, text-fg-secondary */
+  --color-fg: #001c42;
+  --color-fg-secondary: #465673;
+  --color-fg-tertiary: #6e7d96;
+  --color-fg-inverse-muted: #9da9bc;
+
+  /* Garis (color/border/*). Contoh: border-line, border-line-strong */
+  --color-line: #e6e6e6;
+  --color-line-strong: #d4d4d4;
+  --color-line-focus: #001c42;
+  --color-line-on-brand: #d3645b;
+
+  /* Radius (radius/*) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Elevasi (Revisi/Elevation/Float) */
+  --shadow-float: 0 1px 2px rgb(0 28 66 / 0.06), 0 12px 32px -8px rgb(0 28 66 / 0.1);
+
+  /* Font. Variabel --font-jakarta dan --font-geist diisi next/font di app/layout.tsx */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--font-geist), var(--font-jakarta), sans-serif;
+
+  /* Gaya teks (Revisi/*). Contoh: <h1 className="text-h1"> */
+  --text-display-xl: 96px;
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -0.045em;
+  --text-display-xl--font-weight: 600;
+  --text-display-l: 68px;
+  --text-display-l--line-height: 1.08;
+  --text-display-l--letter-spacing: -0.035em;
+  --text-display-l--font-weight: 600;
+  --text-h1: 44px;
+  --text-h1--line-height: 1.14;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 600;
+  --text-h2: 30px;
+  --text-h2--line-height: 1.22;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 600;
+  --text-h3: 20px;
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-h4: 17px;
+  --text-h4--line-height: 1.35;
+  --text-h4--letter-spacing: -0.008em;
+  --text-h4--font-weight: 600;
+  --text-quote: 36px;
+  --text-quote--line-height: 1.32;
+  --text-quote--letter-spacing: -0.02em;
+  --text-quote--font-weight: 500;
+  --text-body-l: 18px;
+  --text-body-l--line-height: 1.6;
+  --text-body-l--letter-spacing: -0.005em;
+  --text-body-m: 16px;
+  --text-body-m--line-height: 1.55;
+  --text-body-m--letter-spacing: -0.003em;
+  --text-body-s: 14px;
+  --text-body-s--line-height: 1.5;
+  --text-label-m: 15px;
+  --text-label-m--line-height: 1.2;
+  --text-label-m--letter-spacing: -0.003em;
+  --text-label-m--font-weight: 600;
+  --text-label-s: 13px;
+  --text-label-s--line-height: 1.2;
+  --text-label-s--font-weight: 500;
+  --text-number-m: 15px;
+  --text-number-m--line-height: 1.2;
+  --text-number-m--letter-spacing: -0.005em;
+  --text-number-m--font-weight: 600;
+  --text-number-l: 40px;
+  --text-number-l--line-height: 1.1;
+  --text-number-l--letter-spacing: -0.03em;
+  --text-number-l--font-weight: 500;
+  --text-number-xl: 30px;
+  --text-number-xl--line-height: 1.15;
+  --text-number-xl--letter-spacing: -0.025em;
+  --text-number-xl--font-weight: 500;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 600;
+
+  /* Versi seluler (Revisi/Mobile/*) */
+  --text-m-display: 46px;
+  --text-m-display--line-height: 1.08;
+  --text-m-display--letter-spacing: -0.04em;
+  --text-m-display--font-weight: 600;
+  --text-m-h1: 32px;
+  --text-m-h1--line-height: 1.14;
+  --text-m-h1--letter-spacing: -0.03em;
+  --text-m-h1--font-weight: 600;
+  --text-m-quote: 24px;
+  --text-m-quote--line-height: 1.35;
+  --text-m-quote--letter-spacing: -0.015em;
+  --text-m-quote--font-weight: 500;
+  --text-m-number: 26px;
+  --text-m-number--line-height: 1.1;
+  --text-m-number--letter-spacing: -0.03em;
+  --text-m-number--font-weight: 500;
+}
+
+@layer base {
+  html {
+    color: var(--color-fg);
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body-m);
+    line-height: var(--text-body-m--line-height);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-line-focus);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(0 28 66 / 0.55);
+  }
+}
+
+/* Lebar konten 1200px dengan jarak tepi 24px (seluler) sampai 120px (desktop 1440) */
+@utility kontainer {
+  width: 100%;
+  max-width: 1248px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}

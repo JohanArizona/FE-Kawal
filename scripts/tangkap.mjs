@@ -29,8 +29,14 @@ for (const [lebar, tinggi, label] of [
   page.on("console", (m) => m.type() === "error" && galat.push(m.text()));
   await page.goto(dasar + path, { waitUntil: "networkidle" });
   for (const sel of aksi) {
-    await page.locator(sel).filter({ visible: true }).first().click();
-    await page.waitForTimeout(400);
+    // Elemen yang tidak tampil di lebar ini (misalnya menu desktop di seluler) dilewati.
+    await page
+      .locator(sel)
+      .filter({ visible: true })
+      .first()
+      .click({ timeout: 3000 })
+      .then(() => page.waitForTimeout(400))
+      .catch(() => {});
   }
   const file = `.tangkapan/${nama}-${label}.png`;
   await page.screenshot({ path: file, fullPage: true });

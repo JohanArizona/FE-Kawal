@@ -1,0 +1,67 @@
+# MOD-03 · Modal Konfirmasi Keluar + Nav
+
+| Pemilik | Branch | Sprint | Rute | Kebutuhan |
+| --- | --- | --- | --- | --- |
+| FE 1 | `rahma` | 1 | `komponen` | FR-08 |
+
+**File yang dikerjakan:** `src/components/layout/Nav.tsx`
+
+## Desain di Figma
+
+File Figma: https://www.figma.com/design/4VbetLmVsHNgdH1M1YCCGP/Kawal (halaman **Revisi · Web** dan **Revisi · Mobile · Responsif**).
+
+- MOD-03 · Modal Konfirmasi Keluar: https://www.figma.com/design/4VbetLmVsHNgdH1M1YCCGP/Kawal?node-id=269-2722  (node `269:2722`)
+- Mobile MOD-03: https://www.figma.com/design/4VbetLmVsHNgdH1M1YCCGP/Kawal?node-id=329-2508  (node `329:2508`)
+
+## Isi layar
+
+- Pesan konfirmasi, tombol Keluar, tombol Batal
+
+## Aturan dan perilaku
+
+- Keluar di menu akun (OVL-01, OVL-04, OVL-05) dan laci seluler (OVL-02) membuka modal ini dulu, baru memanggil logout.
+- Sesuaikan isi menu akun dan laci dengan Figma: OVL-01 berisi Beranda saya, Petisi saya, Petisi yang saya dukung, Pengaturan notifikasi. OVL-02 versi Guest punya tombol "Daftar dengan KTP-el".
+
+## Keadaan yang wajib ada
+
+- Memuat: skeleton (kerangka abu-abu) sesuai bentuk konten, atau tombol loading untuk aksi.
+- Galat lain: toast galat dengan id_permintaan.
+
+## API
+
+Semua path sudah memakai awalan `/api/v1`. Di komponen klien pakai `api` dari `@/lib/api/client`, di Server Component pakai `apiServer()` dari `@/lib/api/server`. Tipe otomatis dari `@/lib/api/schema`.
+
+#### `POST /api/v1/auth/logout`
+Keluar dan hapus sesi
+Respons:
+- `204` Sesi dihapus; cookie kawal_sesi dan kawal_csrf dihapus
+- `401` BELUM_MASUK
+- `403` CSRF_TIDAK_SAH
+- `429` BATAS_LAJU
+- `500` GALAT_INTERNAL
+
+## Mock
+
+Tambahkan mock untuk endpoint di atas yang membalas 501 BELUM_ADA_MOCK. Tulis di `src/mocks/rute/publik.ts` atau `src/mocks/rute/instansi.ts`. Bentuk data harus mengikuti skema di atas.
+
+## Kriteria selesai
+
+- [ ] Tampilan sesuai frame web (1440) dan frame seluler (390) di Figma. Seluler dirancang sendiri sesuai frame Revisi · Mobile, bukan desktop yang dikecilkan.
+- [ ] Hanya memakai komponen `@/components/ui` dan token di `globals.css`. Tidak ada warna hex, ukuran font, atau radius yang ditulis manual.
+- [ ] Semua keadaan di bagian Keadaan ada dan bisa dicoba di mode mock.
+- [ ] Galat API ditangani lewat `ApiError.kode`. Galat tak terduga menampilkan toast "Terjadi kesalahan. Coba lagi. Kode {id_permintaan}."
+- [ ] Teks antarmuka berbahasa Indonesia sama persis dengan Figma dan mikrokopi laporan.
+- [ ] Aksesibilitas: setiap isian punya label, gambar punya alt, tombol ikon punya `label`, fokus terlihat, semua aksi bisa dengan keyboard.
+- [ ] `npm run lint` dan `npm run typecheck` lolos. Halaman dicek di `npm run dev` dengan `API_MOCK=1`.
+
+## Prompt untuk Claude Code
+
+```
+Baca AGENTS.md, docs/PEMBAGIAN.md, dan docs/layar/MOD-03.md.
+Kerjakan MOD-03 (Modal Konfirmasi Keluar + Nav) di branch rahma sesuai brief itu.
+Ambil desain dari Figma node 269:2722 dan frame lain yang disebut di brief (pakai Figma MCP kalau tersambung; kalau tidak, minta saya kirim screenshot frame-nya).
+Pakai komponen dari @/components/ui dan token globals.css. Tambahkan mock yang dibutuhkan.
+Jangan ubah file milik pemilik lain (lihat tabel kepemilikan di docs/PEMBAGIAN.md).
+Setelah selesai jalankan npm run lint dan npm run typecheck, perbaiki sampai lolos, lalu tunjukkan ringkasan perubahan.
+Commit dengan pesan "feat(mod-03): ...". Jangan tambahkan baris Co-Authored-By.
+```

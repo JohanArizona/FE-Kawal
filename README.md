@@ -57,7 +57,7 @@ Atur di `.env.local`:
 
 Akun dummy (mode mock): warga memakai email apa saja dengan OTP `123456`. Admin memakai `admin@kawal.site`, dan petugas memakai email yang berisi kata `petugas`, sandi apa saja, OTP `123456`.
 
-Endpoint yang belum punya mock membalas `501 BELUM_ADA_MOCK`. Tambahkan satu baris di `src/mocks/router.ts`, dengan data dummy di `src/mocks/data.ts` yang bertipe sesuai skema.
+Endpoint yang belum punya mock membalas `501 BELUM_ADA_MOCK`. Tambahkan satu baris di file area milikmu di `src/mocks/rute/` (publik dan instansi untuk FE 1, akun, warga, dan admin untuk FE 2), dengan data dummy di `src/mocks/data.ts` yang bertipe sesuai skema.
 
 Setelah mengubah `.env.local`, hentikan lalu jalankan ulang `npm run dev`.
 
@@ -170,25 +170,7 @@ Lalu buka Pull Request `johan → main` (atau `rahma → main`). Pemilik branch 
 
 ## 7. Pembagian layar
 
-| Kode                    | Layar                                         | Rute                                   | Pemilik |
-| ----------------------- | --------------------------------------------- | -------------------------------------- | ------- |
-| SCR-G01                 | Beranda                                       | `/`                                    | FE 1    |
-| SCR-W00                 | Beranda Warga · Linimasa                      | `/` (setelah masuk)                    | FE 1    |
-| SCR-G02                 | Hasil Pencarian                               | `/petisi`                              | FE 1    |
-| SCR-G03, W06, W06b, G07 | Detail Petisi (semua keadaan)                 | `/petisi/[nomor]`                      | FE 1    |
-| SCR-G05                 | Petisi Ditanggapi                             | `/ditanggapi`                          | FE 1    |
-| SCR-G06                 | Petisi Ditolak                                | `/ditolak`                             | FE 1    |
-| SCR-I01 sampai I10      | Halaman info                                  | `/info/[slug]`                         | FE 1    |
-| SCR-P01 sampai P08      | Panel Petugas                                 | `/instansi/...`                        | FE 1    |
-| SCR-W01 sampai W05      | Daftar, KTP, swafoto, OTP, Masuk              | `/daftar/...`, `/masuk`                | FE 2    |
-| MOD-01, MOD-02, SCR-W07 | Alur dukung                                   | modal + `/petisi/[nomor]/terima-kasih` | FE 2    |
-| SCR-W08                 | Form Buat Petisi                              | `/buat`                                | FE 2    |
-| SCR-W09                 | Pendukung Awal                                | `/saya/petisi/[id]/pendukung-awal`     | FE 2    |
-| SCR-W10 sampai W13      | Petisi saya, dukungan, notifikasi, pengaturan | `/saya/...`                            | FE 2    |
-| SCR-W14                 | Dukungan Awal (dibuka teman)                  | `/d/[token]`                           | FE 2    |
-| Diskusi warga           | Komentar di detail petisi                     | komponen di `/petisi/[nomor]`          | FE 2    |
-| SCR-G04, OVL-03         | Asisten Petisi                                | panel di `/petisi/[nomor]`             | FE 2    |
-| SCR-A01 sampai A10      | Panel Admin                                   | `/admin/...`                           | FE 2    |
+Pembagian lengkap ada di [`docs/PEMBAGIAN.md`](docs/PEMBAGIAN.md): daftar tugas per orang dan per sprint, kepemilikan file, kontrak komponen antar pemilik, dan cara mengerjakan layar dengan Claude Code. Brief tiap layar (rute, frame Figma, endpoint, skema, keadaan, kriteria selesai, dan prompt siap tempel) ada di [`docs/layar/`](docs/layar).
 
 ## 8. Perintah
 

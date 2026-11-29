@@ -118,11 +118,46 @@ export function arahKepala(p: Titik[]) {
   return (p[30].x - (kiri.x + kanan.x) / 2) / lebar;
 }
 
+/**
+ * Kontras area mata langsung dari piksel video (simpangan baku kecerahan).
+ * Mata terbuka berisi iris gelap dan bagian putih sehingga kontrasnya tinggi; saat terpejam hanya
+ * kulit kelopak sehingga kontrasnya turun. Sinyal ini dipakai di samping rasio mata karena titik
+ * kelopak dari face-api sering tidak ikut menutup saat berkedip.
+ * Kotak mata dibuat dari sudut mata (titik 36/39 dan 42/45), tidak bergantung pada titik kelopak.
+ */
+export function kontrasMata(ctx: CanvasRenderingContext2D, p: Titik[]) {
+  const satu = (a: Titik, b: Titik) => {
+    const lebar = Math.hypot(b.x - a.x, b.y - a.y);
+    if (lebar < 6) return 0;
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2;
+    const w = Math.max(4, Math.round(lebar * 0.9));
+    const h = Math.max(3, Math.round(lebar * 0.45));
+    const x = Math.round(cx - w / 2);
+    const y = Math.round(cy - h / 2);
+    if (x < 0 || y < 0 || x + w > ctx.canvas.width || y + h > ctx.canvas.height) return 0;
+    const d = ctx.getImageData(x, y, w, h).data;
+    let jumlah = 0;
+    let kuadrat = 0;
+    const n = d.length / 4;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      jumlah += v;
+      kuadrat += v * v;
+    }
+    const rata = jumlah / n;
+    return Math.sqrt(Math.max(0, kuadrat / n - rata * rata));
+  };
+  return (satu(p[36], p[39]) + satu(p[42], p[45])) / 2;
+}
+
 /** Keadaan tantangan liveness: 0 berkedip, 1 menoleh ke satu sisi, 2 menoleh ke sisi sebaliknya, 3 selesai. */
 export type KeadaanLiveness = {
   tahap: number;
   /** Rasio mata terbuka tertinggi belakangan ini (menurun pelan supaya mengikuti jarak wajah). */
   mataMaks: number;
+  /** Kontras area mata tertinggi belakangan ini (sinyal kedua untuk berkedip). */
+  kontrasMaks: number;
   mataTertutup: boolean;
   arahPertama: number;
   /** Arah kepala saat menghadap kamera (dirata-rata di tahap berkedip), acuan untuk menoleh. */
@@ -132,38 +167,50 @@ export type KeadaanLiveness = {
 export const awalLiveness = (): KeadaanLiveness => ({
   tahap: 0,
   mataMaks: 0,
+  kontrasMaks: 0,
   mataTertutup: false,
   arahPertama: 0,
   arahDasar: null,
 });
 
 /** Ambang tantangan, dipisah supaya mudah disetel. */
-export const AMBANG_LIVENESS = { tutup: 0.75, buka: 0.85, toleh: 0.12 };
+export const AMBANG_LIVENESS = { tutup: 0.78, buka: 0.88, kontrasTutup: 0.7, kontrasBuka: 0.85, toleh: 0.12 };
 
 /**
  * Majukan tantangan liveness dengan satu bingkai video.
- * Berkedip: rasio mata turun di bawah 75% dari puncaknya lalu naik lagi di atas 85%.
+ * Berkedip: rasio mata turun di bawah 78% dari puncaknya, atau kontras area mata turun di bawah 70%,
+ * lalu keduanya pulih (rasio di atas 88%, kontras di atas 85% bila tersedia).
  * Menoleh: arah kepala bergeser lebih dari 0,12 dari posisi saat menghadap kamera ke satu sisi,
  * lalu ke sisi sebaliknya. Diukur relatif supaya kamera yang terpasang agak menyamping tidak
  * membuat getaran kecil terhitung sebagai menoleh.
  */
-export function majukanLiveness(k: KeadaanLiveness, mata: number, arah: number): KeadaanLiveness {
+export function majukanLiveness(
+  k: KeadaanLiveness,
+  mata: number,
+  arah: number,
+  kontras = 0,
+): KeadaanLiveness {
   const n = { ...k };
+  const A = AMBANG_LIVENESS;
   const toleh = arah - (n.arahDasar ?? 0);
   if (n.tahap === 0) {
     n.arahDasar = n.arahDasar === null ? arah : n.arahDasar * 0.9 + arah * 0.1;
     n.mataMaks = Math.max(n.mataMaks * 0.995, mata);
-    if (mata < n.mataMaks * AMBANG_LIVENESS.tutup) n.mataTertutup = true;
-    else if (n.mataTertutup && mata > n.mataMaks * AMBANG_LIVENESS.buka) {
+    n.kontrasMaks = Math.max(n.kontrasMaks * 0.995, kontras);
+    const pakaiKontras = n.kontrasMaks > 4;
+    const tutup = mata < n.mataMaks * A.tutup || (pakaiKontras && kontras < n.kontrasMaks * A.kontrasTutup);
+    const buka = mata > n.mataMaks * A.buka && (!pakaiKontras || kontras > n.kontrasMaks * A.kontrasBuka);
+    if (tutup) n.mataTertutup = true;
+    else if (n.mataTertutup && buka) {
       n.tahap = 1;
       n.mataTertutup = false;
     }
   } else if (n.tahap === 1) {
-    if (Math.abs(toleh) > AMBANG_LIVENESS.toleh) {
+    if (Math.abs(toleh) > A.toleh) {
       n.arahPertama = Math.sign(toleh);
       n.tahap = 2;
     }
-  } else if (n.tahap === 2 && toleh * n.arahPertama < -AMBANG_LIVENESS.toleh) {
+  } else if (n.tahap === 2 && toleh * n.arahPertama < -A.toleh) {
     n.tahap = 3;
   }
   return n;

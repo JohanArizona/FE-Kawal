@@ -16,7 +16,15 @@ import { JudulAkun } from "./KerangkaAkun";
 import { SesiBerakhir } from "./Memuat";
 import { Peringatan } from "./Peringatan";
 import { bacaSesiDaftar, hapusSesiDaftar } from "./sesi";
-import { arahKepala, awalLiveness, majukanLiveness, muatFaceApi, opsiDeteksi, rasioMata } from "./wajah";
+import {
+  arahKepala,
+  awalLiveness,
+  kontrasMata,
+  majukanLiveness,
+  muatFaceApi,
+  opsiDeteksi,
+  rasioMata,
+} from "./wajah";
 
 type Fase = "menyiapkan" | "aktif" | "mengirim" | "ditolak" | "tanpaKamera" | "gagal" | "terkunci";
 
@@ -37,6 +45,52 @@ const TAHAP = [
 ];
 
 const BATAS_WAKTU_MS = 45_000;
+
+type Diagnosis = {
+  wajah: boolean;
+  fps?: number;
+  mata?: number;
+  mataMaks?: number;
+  kontras?: number;
+  kontrasMaks?: number;
+  tertutup?: boolean;
+  toleh?: number;
+  tahap?: number;
+  deskriptor?: boolean;
+};
+
+/** Panel angka deteksi untuk menyetel ambang liveness (hanya tampil dengan ?debug=1). */
+function PanelDiagnosis({ d }: { d: Diagnosis }) {
+  const persen = (a?: number, b?: number) => (a !== undefined && b ? `${Math.round((a / b) * 100)}%` : "-");
+  const baris: [string, string][] = [
+    ["Wajah", d.wajah ? "terdeteksi" : "tidak terdeteksi"],
+    ["Bingkai/detik", String(d.fps ?? "-")],
+    [
+      "Rasio mata",
+      d.mata !== undefined ? `${d.mata.toFixed(3)} (${persen(d.mata, d.mataMaks)} dari puncak)` : "-",
+    ],
+    [
+      "Kontras mata",
+      d.kontras !== undefined
+        ? `${d.kontras.toFixed(1)} (${persen(d.kontras, d.kontrasMaks)} dari puncak)`
+        : "-",
+    ],
+    ["Mata dianggap tertutup", d.tertutup ? "ya" : "tidak"],
+    ["Toleh", d.toleh !== undefined ? d.toleh.toFixed(3) : "-"],
+    ["Tahap", d.tahap !== undefined ? `${d.tahap} dari 3` : "-"],
+    ["Sidik wajah", d.deskriptor ? "sudah diambil" : "belum"],
+  ];
+  return (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-md bg-subtle p-3 font-mono text-body-s text-fg">
+      {baris.map(([a, b]) => (
+        <div key={a} className="contents">
+          <dt className="text-fg-secondary">{a}</dt>
+          <dd>{b}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -59,6 +113,9 @@ export function FormSwafoto() {
   const [pesan, setPesan] = useState<ReactNode>(null);
   const [jamKunci, setJamKunci] = useState<string | null>(null);
   const [putaran, setPutaran] = useState(0);
+  // Panel diagnosis kamera: tambahkan ?debug=1 di alamat untuk melihat angka deteksi secara langsung.
+  const [debug] = useState(() => new URLSearchParams(window.location.search).has("debug"));
+  const [diag, setDiag] = useState<Diagnosis>({ wajah: false });
   const idPendaftaran = sesi?.id_pendaftaran;
 
   useEffect(() => {
@@ -141,12 +198,20 @@ export function FormSwafoto() {
       await v.play().catch(() => {});
       setFase("aktif");
 
-      // Pelacak ringan (224) supaya bingkai cukup rapat untuk menangkap kedipan (0,1 sampai 0,3 detik).
+      // Pelacak ringan (224) supaya bingkai cukup rapat untuk menangkap kedipan (0,1 sampai 0,3 detik);
+      // bila wajah belum ditemukan dipakai 320 supaya wajah yang agak jauh tetap terdeteksi.
       const cepat = opsiDeteksi(faceapi, 224);
+      const teliti = opsiDeteksi(faceapi, 320);
+      // Kanvas untuk membaca piksel area mata (sinyal kontras berkedip).
+      const kanvas = document.createElement("canvas");
+      const ctx = kanvas.getContext("2d", { willReadFrequently: true });
       let k = awalLiveness();
       let deskriptor: number[] | null = null;
       let wajahPertama = 0;
+      let adaSebelumnya = false;
       const mulai = Date.now();
+      let bingkai = 0;
+      let jendela = Date.now();
 
       while (!batal) {
         if (Date.now() - mulai > BATAS_WAKTU_MS) {
@@ -154,16 +219,30 @@ export function FormSwafoto() {
           setFase("gagal");
           return hentikan();
         }
-        const h = await faceapi.detectSingleFace(v, cepat).withFaceLandmarks();
+        const h = await faceapi.detectSingleFace(v, adaSebelumnya ? cepat : teliti).withFaceLandmarks();
         if (batal) break;
+        adaSebelumnya = !!h;
         setAdaWajah(!!h);
+        bingkai++;
         if (!h) {
+          if (debug) setDiag((d) => ({ ...d, wajah: false }));
           await tunggu(80);
           continue;
         }
         const titik = h.landmarks.positions;
         const arah = arahKepala(titik);
         wajahPertama ||= Date.now();
+
+        let kontras = 0;
+        if (ctx && v.videoWidth) {
+          if (kanvas.width !== v.videoWidth) {
+            kanvas.width = v.videoWidth;
+            kanvas.height = v.videoHeight;
+          }
+          ctx.drawImage(v, 0, 0);
+          kontras = kontrasMata(ctx, titik);
+        }
+        const mata = rasioMata(titik);
 
         // Deskriptor diambil sekali saat wajah cukup lurus dan mata terbuka, tanpa menahan tantangan.
         // Kamera yang agak menyamping tetap diterima setelah 3 detik bila kemiringannya masih wajar.
@@ -177,8 +256,28 @@ export function FormSwafoto() {
           if (d) deskriptor = Array.from(d.descriptor);
         }
 
-        k = majukanLiveness(k, rasioMata(titik), arah);
+        k = majukanLiveness(k, mata, arah, kontras);
         setLangkah(k.tahap);
+        if (debug) {
+          const kini = Date.now();
+          const fps = kini - jendela > 0 ? Math.round((bingkai * 1000) / (kini - jendela)) : 0;
+          if (kini - jendela > 2000) {
+            jendela = kini;
+            bingkai = 0;
+          }
+          setDiag({
+            wajah: true,
+            fps,
+            mata,
+            mataMaks: k.mataMaks,
+            kontras,
+            kontrasMaks: k.kontrasMaks,
+            tertutup: k.mataTertutup,
+            toleh: arah - (k.arahDasar ?? 0),
+            tahap: k.tahap,
+            deskriptor: !!deskriptor,
+          });
+        }
         setPerluLurus(k.tahap === TAHAP.length && !deskriptor);
         if (k.tahap === TAHAP.length && deskriptor) break;
         await tunggu(20);
@@ -193,7 +292,7 @@ export function FormSwafoto() {
       batal = true;
       hentikan();
     };
-  }, [idPendaftaran, putaran, router, galatUmum]);
+  }, [idPendaftaran, putaran, router, galatUmum, debug]);
 
   if (!sesi) return <SesiBerakhir />;
 
@@ -293,6 +392,8 @@ export function FormSwafoto() {
       )}
 
       {pesan && fase === "gagal" && <Peringatan>{pesan}</Peringatan>}
+
+      {debug && fase === "aktif" && <PanelDiagnosis d={diag} />}
 
       <p className="flex items-start gap-2 text-body-s text-fg-secondary">
         <Info className="mt-0.5 size-4 shrink-0 stroke-[1.75] max-sm:hidden" aria-hidden />

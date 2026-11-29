@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /** Kepala halaman panel Admin: judul H1, keterangan, dan aksi di kanan. */
@@ -8,8 +9,11 @@ export function KepalaHalaman({
   deskripsi,
   aksi,
   kembali,
+  atas,
 }: {
   judul: string;
+  /** Baris di antara tautan kembali dan judul, misalnya label status (frame A05). */
+  atas?: ReactNode;
   deskripsi?: ReactNode;
   aksi?: ReactNode;
   kembali?: { href: string; label: string };
@@ -18,10 +22,15 @@ export function KepalaHalaman({
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1.5">
         {kembali && (
-          <Link href={kembali.href} className="mb-2 text-label-s text-fg-secondary hover:text-fg">
-            ← {kembali.label}
+          <Link
+            href={kembali.href}
+            className="mb-2 inline-flex w-fit items-center gap-1.5 text-label-s text-fg hover:underline"
+          >
+            <ChevronLeft className="size-4 stroke-[1.75]" aria-hidden />
+            {kembali.label}
           </Link>
         )}
+        {atas}
         <h1 className="text-h1 max-sm:text-m-h1">{judul}</h1>
         {deskripsi && <p className="text-body-m text-fg-secondary">{deskripsi}</p>}
       </div>

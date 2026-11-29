@@ -51,11 +51,13 @@ export default async function Page({ params }: PageProps<"/admin/pemeriksaan/[id
         <KepalaHalaman
           judul={p.judul}
           kembali={{ href: "/admin/pemeriksaan", label: "Antrean pemeriksaan" }}
+          atas={
+            <p className="mb-1.5 flex flex-wrap items-center gap-2 text-body-s text-fg-secondary">
+              <StatusTag status={p.status} />
+              No. {nomorRingkas(p.nomor)} · dalam antrean {lamaMenunggu(menunggu)}
+            </p>
+          }
         />
-        <p className="flex flex-wrap items-center gap-2 text-body-s text-fg-secondary">
-          <StatusTag status={p.status} />
-          No. {nomorRingkas(p.nomor)} · dalam antrean {lamaMenunggu(menunggu)}
-        </p>
       </div>
 
       <div className="grid grid-cols-[1fr_384px] items-start gap-6 max-lg:grid-cols-1">

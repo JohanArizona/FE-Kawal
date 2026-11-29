@@ -35,7 +35,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - Komponen `Tabs` dan `Upload` sama-sama dibuat FE 1 dan FE 2 (konflik add/add). Dipakai versi FE 1; `Upload` kini menerima `accept` berupa string atau array dan prop `onTolak`, serta memakai petak 100px di seluler setelah ada berkas (frame W08), supaya `FormBuatPetisi` FE 2 tetap berjalan tanpa diubah.
 - Bug yang ditemukan saat integrasi dan sudah diperbaiki: kunci penyimpanan mock `globalThis.__kawalPetugas` dipakai FE 1 dan FE 2 sekaligus (petisi petugas menjadi 404), halaman `/saya/*` melebar 492px di seluler karena teks `sr-only` tanpa induk `relative`.
 - SCR-G03 kini menampilkan alat kelengkapan dan catatan DPR.
-- Catatan backend: `DetailPetisiDto` belum memuat `id` (UUID), sementara `POST /petitions/{id}/supports` memakainya. `TombolDukung` sementara mengirim nomor petisi; perlu dipastikan ke tim BE sebelum rilis.
+- Catatan backend: `DetailPetisiDto` dan `RingkasanPetisiDto` belum memuat `id` (UUID), sementara `POST /petitions/{id}/supports` dan `/assistant` memakainya (dicek 29 Nov 2026: produksi membalas 422 untuk nomor petisi). Frontend sudah siap: `TombolDukung` dan `TombolAsisten` otomatis memakai `id` lewat `idPetisi()` (`src/lib/petisi.ts`) begitu backend mengirimnya; setelah itu cukup salin openapi.json terbaru dan jalankan `npm run api:types`.
 
 ## Pencocokan layar FE 2 dengan Figma
 

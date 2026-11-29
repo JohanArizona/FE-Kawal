@@ -41,8 +41,9 @@ export function MenuSaya({ profil }: { profil: Profil }) {
     } else setKeluar(false);
   }
 
+  // Seluler (frame W12/W13): menu tidak tampil, navigasi /saya lewat laci di bilah atas.
   return (
-    <aside className="flex w-[200px] shrink-0 flex-col gap-6 max-lg:w-full max-lg:gap-4">
+    <aside className="flex w-[200px] shrink-0 flex-col gap-6 max-lg:w-full max-lg:gap-4 max-sm:hidden">
       <div className="flex items-center gap-3 max-lg:hidden">
         <Avatar nama={profil.nama} className="size-10" />
         <div className="flex min-w-0 flex-col">

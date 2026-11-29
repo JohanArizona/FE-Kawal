@@ -16,7 +16,8 @@ export default async function Page() {
       <div className="flex flex-col gap-2">
         <h1 className="text-h1 max-sm:text-m-h1">Pengaturan notifikasi</h1>
         <p className="text-body-m text-fg-secondary">
-          Pilih email yang ingin Anda terima. Notifikasi di dalam aplikasi selalu aktif.
+          Pilih email yang ingin Anda terima.
+          <span className="max-sm:hidden"> Notifikasi di dalam aplikasi selalu aktif.</span>
         </p>
       </div>
       <FormPengaturan awal={pengaturan} dukungan={dukungan.data} />

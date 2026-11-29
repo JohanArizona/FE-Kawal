@@ -112,21 +112,36 @@ export function DaftarNotifikasi({
     }
   }
 
-  const adaBelum = belumDibaca > 0 && daftar.some((n) => !n.dibaca);
+  const jumlahBelum = daftar.filter((n) => !n.dibaca).length;
+  const adaBelum = belumDibaca > 0 && jumlahBelum > 0;
 
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <h1 className="text-h1 max-sm:text-m-h1">Notifikasi</h1>
-          <p className="text-body-m text-fg-secondary">
+          <p className="text-body-m text-fg-secondary max-sm:hidden">
             Kabar terbaru tentang petisi yang Anda buat dan dukung.
+          </p>
+          {/* Seluler (frame W12): jumlah belum dibaca dan tautan Tandai semua dibaca di kanan. */}
+          <p className="text-body-s text-fg-secondary sm:hidden">
+            {jumlahBelum > 0 ? `${jumlahBelum} belum dibaca` : "Semua sudah dibaca"}
           </p>
         </div>
         {adaBelum && (
-          <Button variant="outline" onClick={tandaiSemua} loading={menandai}>
-            Tandai semua dibaca
-          </Button>
+          <>
+            <Button variant="outline" onClick={tandaiSemua} loading={menandai} className="max-sm:hidden">
+              Tandai semua dibaca
+            </Button>
+            <button
+              type="button"
+              onClick={tandaiSemua}
+              disabled={menandai}
+              className="ml-auto text-label-s text-brand hover:underline disabled:opacity-50 sm:hidden"
+            >
+              Tandai semua dibaca
+            </button>
+          </>
         )}
       </div>
 

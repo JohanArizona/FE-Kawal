@@ -1,31 +1,71 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Placeholder } from "@/components/layout/Placeholder";
+import { Suspense } from "react";
+import { cariInfo, HALAMAN_INFO } from "@/components/info/konten";
+import { KerangkaRapor, RaporInstansi } from "@/components/info/RaporInstansi";
+import { cn } from "@/lib/cn";
 
-/** SCR-I01 sampai SCR-I10. Satu rute dinamis untuk semua halaman info. */
-const HALAMAN: Record<string, { kode: string; judul: string }> = {
-  "cara-kerja": { kode: "SCR-I01", judul: "Cara kerja" },
-  aturan: { kode: "SCR-I02", judul: "Aturan petisi" },
-  "rapor-instansi": { kode: "SCR-I03", judul: "Rapor instansi" },
-  tentang: { kode: "SCR-I04", judul: "Tentang kami" },
-  bantuan: { kode: "SCR-I05", judul: "Pusat bantuan" },
-  kontak: { kode: "SCR-I06", judul: "Hubungi kami" },
-  "panduan-instansi": { kode: "SCR-I07", judul: "Panduan menanggapi" },
-  syarat: { kode: "SCR-I08", judul: "Syarat & ketentuan" },
-  privasi: { kode: "SCR-I09", judul: "Kebijakan privasi" },
-  aksesibilitas: { kode: "SCR-I10", judul: "Aksesibilitas" },
-};
-
+/** SCR-I01 sampai SCR-I10. Satu rute dinamis dan satu layout untuk semua halaman info. */
 export function generateStaticParams() {
-  return Object.keys(HALAMAN).map((slug) => ({ slug }));
+  return HALAMAN_INFO.map((h) => ({ slug: h.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/info/[slug]">) {
-  const h = HALAMAN[(await params).slug];
-  return { title: h?.judul };
+  const h = cariInfo((await params).slug);
+  return h ? { title: h.judul, description: h.subjudul } : { title: "Halaman tidak ditemukan" };
 }
 
 export default async function InfoPage({ params }: PageProps<"/info/[slug]">) {
-  const h = HALAMAN[(await params).slug];
+  const { slug } = await params;
+  const h = cariInfo(slug);
   if (!h) notFound();
-  return <Placeholder kode={h.kode} judul={h.judul} pemilik="FE 1" />;
+
+  const daftar = (
+    <nav aria-labelledby="judul-informasi">
+      <p id="judul-informasi" className="mb-2 text-eyebrow text-fg-secondary uppercase">
+        Informasi
+      </p>
+      <ul className="flex flex-col gap-1">
+        {HALAMAN_INFO.map((x) => (
+          <li key={x.slug}>
+            <Link
+              href={`/info/${x.slug}`}
+              aria-current={x.slug === slug ? "page" : undefined}
+              className={cn(
+                "block rounded-md px-3 py-2.5 text-body-s font-medium transition-colors",
+                x.slug === slug ? "bg-subtle text-brand" : "text-fg hover:bg-subtle",
+              )}
+            >
+              {x.judul}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+
+  return (
+    <div className="kontainer flex flex-col gap-8 pt-8 pb-16 lg:gap-12 lg:pt-16 lg:pb-24">
+      <header className="flex flex-col gap-2 lg:gap-3">
+        <h1 className="text-m-h1 lg:text-h1">{h.judul}</h1>
+        <p className="text-body-m text-fg-secondary lg:text-body-l">{h.subjudul}</p>
+      </header>
+      <div className="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16">
+        <aside className="order-2 border-t border-line pt-8 lg:order-1 lg:border-0 lg:pt-0">{daftar}</aside>
+        <article className="order-1 lg:order-2">
+          {h.slug === "rapor-instansi" && (
+            <Suspense fallback={<KerangkaRapor />}>
+              <RaporInstansi />
+            </Suspense>
+          )}
+          {h.bagian.map((b) => (
+            <section key={b.judul} className="border-b border-line py-5 first:pt-0 lg:py-6 lg:first:pt-0">
+              <h2 className="text-h3 max-sm:text-h4">{b.judul}</h2>
+              <p className="mt-2 text-body-m text-fg">{b.isi}</p>
+            </section>
+          ))}
+        </article>
+      </div>
+    </div>
+  );
 }

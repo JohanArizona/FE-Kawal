@@ -16,12 +16,13 @@ File Figma: https://www.figma.com/design/4VbetLmVsHNgdH1M1YCCGP/Kawal (halaman *
 ## Isi layar
 
 - Filter instansi dan sikap
-- Daftar kartu dengan sikap dan tanggal tanggapan
+- Daftar kartu dengan sikap, tanggal tanggapan, dan kutipan tanggapan
 - Paginasi
 
 ## Aturan dan perilaku
 
 - Urutan bawaan tanggal tanggapan terbaru.
+- Tiap kartu menampilkan `ringkasan_tanggapan` (kutipan sekitar 200 karakter awal penjelasan tanggapan) sebagai kutipan di bawah judul. Potong maksimal tiga baris di web dan dua baris di seluler; isi lengkap ada di Detail Petisi.
 - Filter di URL. Seluler memakai MOD-09.
 
 ## Keadaan yang wajib ada
@@ -71,6 +72,7 @@ Respons:
 - `jumlah_dukungan`: integer — Jumlah dukungan.
 - `kategori`: KategoriDto — Kategori isu.
 - `nomor`: string — Nomor publik.
+- `ringkasan_tanggapan`: string — Kutipan ~200 karakter awal penjelasan tanggapan terbit terbaru (`SCR-G05`).
 - `sikap`: string — Sikap tanggapan terbit terbaru.
 - `status`: string — Status petisi.
 - `terbit_pada`: string — Waktu terbit tanggapan terbaru (RFC 3339).

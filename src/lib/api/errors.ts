@@ -39,3 +39,17 @@ export function unwrap<T>(res: { data?: T; error?: unknown; response: Response }
   }
   return res.data as T;
 }
+
+/**
+ * Teks toast untuk galat yang tidak ditangani khusus:
+ * "Terjadi kesalahan. Coba lagi. Kode {id_permintaan}."
+ */
+export function pesanGalatUmum(e: unknown): string {
+  const id =
+    e instanceof ApiError
+      ? e.idPermintaan
+      : e && typeof e === "object" && "idPermintaan" in e
+        ? (e.idPermintaan as string | null)
+        : null;
+  return id ? `Terjadi kesalahan. Coba lagi. Kode ${id}.` : "Terjadi kesalahan. Coba lagi.";
+}

@@ -16,12 +16,17 @@ File Figma: https://www.figma.com/design/4VbetLmVsHNgdH1M1YCCGP/Kawal (halaman *
 
 - Pilihan Dijadwalkan atau Tidak Dibahas
 - Tanggal pembahasan
+- Alat kelengkapan DPR (misalnya "Komisi IX")
 - Alasan
+- Catatan (opsional)
 - Tautan hasil (setelah tanggal lewat)
 
 ## Aturan dan perilaku
 
 - Isian muncul sesuai pilihan.
+- `alat_kelengkapan` 2 sampai 120 karakter: wajib bila Dijadwalkan, opsional bila Tidak dibahas.
+- `catatan` opsional, maksimal 1.000 karakter, untuk kedua pilihan. Kirim `null` bila kosong.
+- Alat kelengkapan dan catatan yang tersimpan (`PembahasanDprDto`) ditampilkan di Detail Petisi petugas (SCR-P05) dan di form hasil.
 
 ## Keadaan yang wajib ada
 
@@ -39,6 +44,8 @@ Parameter:
 - path `id` (wajib): string — Id petisi
 Body `application/json` → `CatatDprDto`:
 - `alasan`?: string | null — Alasan tidak dibahas (10–1.000 karakter), wajib bila `tidak_dibahas`.
+- `alat_kelengkapan`?: string | null — Nama alat kelengkapan DPR (mis. `"Komisi IX"`, 2–120 karakter); wajib bila `dijadwalkan`, opsional bila `tidak_dibahas`.
+- `catatan`?: string | null — Catatan tambahan opsional (maksimal 1.000 karakter).
 - `keputusan`: string — Keputusan DPR: `dijadwalkan` atau `tidak_dibahas`.
 - `tanggal`?: string | null — Tanggal jadwal pembahasan format `YYYY-MM-DD` (WIB), wajib bila `dijadwalkan`.
 Respons:
@@ -67,13 +74,17 @@ Respons:
 
 ### Skema data
 
-**`CatatDprDto`** — Badan permintaan pencatatan tahap DPR (`POST /api/v1/agency/petitions/{id}/dpr`, FR-47).
+**`CatatDprDto`** — Badan permintaan pencatatan tahap DPR (`POST /api/v1/agency/petitions/{id}/dpr`, FR-47, SCR-P08).
 - `alasan`?: string | null — Alasan tidak dibahas (10–1.000 karakter), wajib bila `tidak_dibahas`.
+- `alat_kelengkapan`?: string | null — Nama alat kelengkapan DPR (mis. `"Komisi IX"`, 2–120 karakter); wajib bila `dijadwalkan`, opsional bila `tidak_dibahas`.
+- `catatan`?: string | null — Catatan tambahan opsional (maksimal 1.000 karakter).
 - `keputusan`: string — Keputusan DPR: `dijadwalkan` atau `tidak_dibahas`.
 - `tanggal`?: string | null — Tanggal jadwal pembahasan format `YYYY-MM-DD` (WIB), wajib bila `dijadwalkan`.
 
-**`PembahasanDprDto`** — Status pembahasan DPR pada satu petisi (FR-47, FR-48).
+**`PembahasanDprDto`** — Status pembahasan DPR pada satu petisi (FR-47, FR-48, SCR-P08).
 - `alasan`?: string | null — Alasan bila `tidak_dibahas`.
+- `alat_kelengkapan`?: string | null — Alat kelengkapan DPR yang membahas (mis. `"Komisi IX"`), bila ada.
+- `catatan`?: string | null — Catatan tambahan opsional tahap DPR, bila ada.
 - `diubah_pada`: string — Waktu terakhir diubah (RFC 3339).
 - `status`: string — Status DPR (`dijadwalkan`, `tidak_dibahas`, `selesai`).
 - `tanggal_pembahasan`?: string | null — Tanggal jadwal pembahasan (YYYY-MM-DD WIB), bila ada.

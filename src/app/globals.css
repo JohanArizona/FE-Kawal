@@ -177,3 +177,22 @@
   margin-inline: auto;
   padding-inline: 24px;
 }
+
+/* Pita berjalan "Baru dijawab" di Beranda. Berhenti saat diarahkan kursor atau bila pengguna memilih gerak dikurangi. */
+@keyframes geser-pita {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@utility animasi-pita {
+  animation: geser-pita 60s linear infinite;
+  &:hover {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

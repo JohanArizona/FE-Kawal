@@ -43,3 +43,6 @@ next-env.d.ts
 # lokal
 .env*.local
 !.env.example
+
+# tangkapan layar Playwright
+/.tangkapan*

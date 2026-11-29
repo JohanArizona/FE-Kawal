@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { IconButton } from "./Button";
@@ -25,6 +25,7 @@ export function Modal({
   aksi,
   children,
   sheet = "seluler",
+  ikonDesktopSaja,
   className,
 }: {
   open: boolean;
@@ -37,9 +38,12 @@ export function Modal({
   children?: ReactNode;
   /** "seluler": bottom sheet di bawah 640px, modal di atasnya. "selalu": selalu bottom sheet. "tidak": selalu modal. */
   sheet?: "seluler" | "selalu" | "tidak";
+  /** Sembunyikan ikon di bawah 640px (frame seluler MOD-03 tidak memakai ikon). */
+  ikonDesktopSaja?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const idJudul = useId();
 
   useEffect(() => {
     const d = ref.current;
@@ -58,7 +62,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      aria-labelledby="modal-judul"
+      aria-labelledby={idJudul}
       className={cn(
         "bg-white text-fg shadow-float backdrop:bg-navy-900/55",
         sheet === "selalu" && gayaSheet,
@@ -81,11 +85,16 @@ export function Modal({
         <div className="flex items-start gap-4">
           <div className="flex flex-1 flex-col gap-3">
             {ikon && (
-              <span className="inline-flex size-12 items-center justify-center rounded-full bg-subtle text-fg [&_svg]:size-6 [&_svg]:stroke-[1.75]">
+              <span
+                className={cn(
+                  "inline-flex size-12 items-center justify-center rounded-full bg-subtle text-fg [&_svg]:size-6 [&_svg]:stroke-[1.75]",
+                  ikonDesktopSaja && "max-sm:hidden",
+                )}
+              >
                 {ikon}
               </span>
             )}
-            <h2 id="modal-judul" className="text-h2 max-sm:text-h3">
+            <h2 id={idJudul} className="text-h2">
               {judul}
             </h2>
             {deskripsi && <div className="text-body-m text-fg-secondary">{deskripsi}</div>}

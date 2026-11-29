@@ -32,15 +32,47 @@ File Figma: https://www.figma.com/design/4VbetLmVsHNgdH1M1YCCGP/Kawal (halaman *
 
 - Satu layout untuk sepuluh halaman. Isi disimpan sebagai data atau file konten per slug.
 - Cara kerja: enam langkah dari menulis petisi sampai dipertimbangkan DPR. Aturan petisi: syarat isi dan tujuh alasan penolakan baku.
+- Rapor instansi (`/info/rapor-instansi`, SCR-I03) tidak lagi statis: angka per instansi diambil dari `GET /api/v1/agencies/report`. Tiap instansi menampilkan jumlah wajib dijawab, tepat waktu, lewat tenggat, dan masih berjalan. Bila `rata_hari_terlambat` tidak `null`, tampilkan rata-rata keterlambatan dalam hari. Penjelasan "Cara membaca rapor" tetap teks statis dari Figma.
 
 ## Keadaan yang wajib ada
 
 - Memuat: skeleton (kerangka abu-abu) sesuai bentuk konten, atau tombol loading untuk aksi.
 - Slug tidak dikenal: 404 (sudah diatur)
+- Rapor kosong (`data` kosong): Empty State "Belum ada instansi yang wajib menjawab."
 - Galat lain: toast galat dengan id_permintaan.
+
+## API
+
+Semua path sudah memakai awalan `/api/v1`. Di komponen klien pakai `api` dari `@/lib/api/client`, di Server Component pakai `apiServer()` dari `@/lib/api/server`. Tipe otomatis dari `@/lib/api/schema`.
+
+#### `GET /api/v1/agencies/report`
+Rapor kepatuhan tanggapan seluruh instansi aktif (hanya untuk halaman Rapor instansi)
+Respons:
+- `200` Rapor kepatuhan seluruh instansi aktif (cache 60 detik) → `DaftarRaporInstansiDto`
+- `304` Tidak berubah (ETag cocok)
+- `429` BATAS_LAJU
+- `500` GALAT_INTERNAL
+
+### Skema data
+
+**`DaftarRaporInstansiDto`** — Daftar rapor kepatuhan seluruh instansi aktif (`GET /api/v1/agencies/report`, SCR-I03).
+- `data`: RaporInstansiDto[] — Rapor tiap instansi aktif.
+
+**`RaporInstansiDto`** — Rapor kepatuhan satu instansi aktif (`SCR-I03`).
+- `instansi`: InstansiDto — Identitas instansi.
+- `wajib_dijawab`: integer — Jumlah petisi yang masuk kewajiban tanggapan (>= 10.000 dukungan).
+- `tepat_waktu`: integer — Jumlah petisi ditanggapi tepat waktu.
+- `lewat_tenggat`: integer — Jumlah petisi lewat tenggat (belum dijawab atau dijawab terlambat).
+- `masih_berjalan`: integer — Jumlah petisi masih menunggu tanggapan dan belum lewat tenggat.
+- `rata_hari_terlambat`?: number | null — Rata-rata hari keterlambatan WIB untuk petisi lewat tenggat (`null` bila tidak ada keterlambatan).
+
+**`InstansiDto`** — Satu instansi.
+- `kode`: string — Kode stabil huruf kecil `snake_case`.
+- `nama`: string — Nama tampilan dalam bahasa Indonesia.
+
 ## Mock
 
-Tidak butuh mock.
+Tambahkan mock `GET /api/v1/agencies/report` di `src/mocks/rute/publik.ts` dengan bentuk `DaftarRaporInstansiDto`. Halaman info lain tidak butuh mock.
 
 ## Kriteria selesai
 

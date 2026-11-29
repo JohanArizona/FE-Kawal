@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Lock, Users } from "lucide-react";
+import { Copy, Lock, Users } from "lucide-react";
 import { Avatar, Button, Input, Modal, StatusTag, Textarea, useToast } from "@/components/ui";
 import { Peringatan } from "@/components/akun/Peringatan";
 import { useGalatUmum } from "@/components/akun/galat";
@@ -136,9 +136,19 @@ export function PendukungAwal({
           {menunggu ? "Petisi Anda sedang diperiksa" : "Kumpulkan 5 pendukung awal"}
         </h1>
         <p className="text-body-m text-fg-secondary">
-          {menunggu
-            ? "Pendukung awal sudah terkumpul. Admin memeriksa petisi Anda terhadap aturan pemuatan sebelum tayang untuk publik. Hasilnya dikirim lewat notifikasi dan email."
-            : "Bagikan tautan pribadi ke teman dan keluarga. Setelah 5 orang mendukung, Admin memeriksa petisi Anda sebelum tayang untuk publik."}
+          {menunggu ? (
+            "Pendukung awal sudah terkumpul. Admin memeriksa petisi Anda terhadap aturan pemuatan sebelum tayang untuk publik. Hasilnya dikirim lewat notifikasi dan email."
+          ) : (
+            <>
+              <span className="sm:hidden">
+                Bagikan tautan pribadi. Setelah 5 orang mendukung, Admin memeriksa petisi Anda.
+              </span>
+              <span className="max-sm:hidden">
+                Bagikan tautan pribadi ke teman dan keluarga. Setelah 5 orang mendukung, Admin memeriksa
+                petisi Anda sebelum tayang untuk publik.
+              </span>
+            </>
+          )}
         </p>
       </div>
 
@@ -146,20 +156,23 @@ export function PendukungAwal({
         <div className="flex items-end justify-between gap-3">
           <p className="flex items-baseline gap-2">
             <span className="text-number-xl text-fg">{formatAngka(n)}</span>
-            <span className="text-body-s text-fg-secondary">dari {MINIMAL} pendukung awal</span>
+            <span className="text-body-s text-fg-secondary">
+              dari {MINIMAL}
+              <span className="max-sm:hidden"> pendukung awal</span>
+            </span>
           </p>
           {!menunggu && sisaHari !== null && (
             <p className="pb-1 text-label-s text-fg-secondary">Sisa {sisaHari} hari</p>
           )}
         </div>
         <SegmenPendukung jumlah={n} minimal={MINIMAL} />
-        <p className="text-label-s text-fg">{petisi.judul}</p>
+        <p className="text-label-s text-fg max-sm:hidden">{petisi.judul}</p>
       </div>
 
       {!menunggu && tautan && (
         <>
           <div className="flex flex-col gap-2">
-            <p id="label-tautan" className="text-label-s text-fg">
+            <p id="label-tautan" className="text-label-s text-fg max-sm:sr-only">
               Tautan pribadi
             </p>
             <div className="flex gap-2">
@@ -169,8 +182,17 @@ export function PendukungAwal({
               >
                 <Lock className="size-3.5 shrink-0 stroke-[1.75] text-fg-tertiary" aria-hidden />
                 <span className="truncate">{tautan.replace(/^https?:\/\//, "")}</span>
+                {/* Seluler (frame W09): ikon salin di dalam kotak tautan. */}
+                <button
+                  type="button"
+                  onClick={salin}
+                  aria-label="Salin tautan pribadi"
+                  className="-mr-1.5 ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-md text-fg hover:bg-subtle sm:hidden"
+                >
+                  <Copy className="size-4 stroke-[1.75]" aria-hidden />
+                </button>
               </div>
-              <Button variant="dark" size="l" className="h-12" onClick={salin}>
+              <Button variant="dark" size="l" className="h-12 max-sm:hidden" onClick={salin}>
                 Salin
               </Button>
             </div>
@@ -178,7 +200,7 @@ export function PendukungAwal({
           <div className="flex gap-3 max-sm:flex-col">
             <Button
               size="l"
-              className="flex-1"
+              className="sm:flex-1"
               onClick={() =>
                 window.open(
                   `https://wa.me/?text=${encodeURIComponent(`${ajakan} ${tautan}`)}`,
@@ -189,8 +211,11 @@ export function PendukungAwal({
             >
               Bagikan ke WhatsApp
             </Button>
-            <Button size="l" variant="outline" className="flex-1" onClick={bagikanLainnya}>
+            <Button size="l" variant="outline" className="max-sm:hidden sm:flex-1" onClick={bagikanLainnya}>
               Bagikan lainnya
+            </Button>
+            <Button size="l" variant="outline" className="sm:hidden" onClick={salin}>
+              Salin tautan
             </Button>
           </div>
         </>

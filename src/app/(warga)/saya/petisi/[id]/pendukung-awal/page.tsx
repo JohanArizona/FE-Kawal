@@ -34,12 +34,17 @@ export default async function Page({ params }: PageProps<"/saya/petisi/[id]/pend
     : null;
 
   return (
-    <div className="w-full max-w-[592px]">
-      <PendukungAwal
-        petisi={petisi}
-        namaPembuat={profil?.nama ?? "Anda"}
-        sisaHari={sisaHari(ringkas?.data?.kedaluwarsa_pada)}
-      />
+    // Frame W09: satu kolom di tengah tanpa menu samping /saya (halaman ini di luar grup (menu)).
+    <div className="bg-subtle">
+      <div className="kontainer flex justify-center pt-10 pb-24 max-sm:pt-6 max-sm:pb-12">
+        <div className="w-full max-w-[592px]">
+          <PendukungAwal
+            petisi={petisi}
+            namaPembuat={profil?.nama ?? "Anda"}
+            sisaHari={sisaHari(ringkas?.data?.kedaluwarsa_pada)}
+          />
+        </div>
+      </div>
     </div>
   );
 }

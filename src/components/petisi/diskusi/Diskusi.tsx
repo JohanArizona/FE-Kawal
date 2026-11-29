@@ -11,19 +11,12 @@ import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/cn";
 import { formatAngka } from "@/lib/format";
 import { ItemKomentar, type AksiKomentar, type Komentar } from "./ItemKomentar";
+import { ALASAN_LAPOR } from "./alasanLapor";
 import { KotakKomentar } from "./KotakKomentar";
 
 type S = components["schemas"];
 type Utama = S["KomentarUtamaDto"];
 type Profil = S["ProfilDto"];
-
-const ALASAN_LAPOR = [
-  { value: "sara_kebencian", label: "Ujaran kebencian atau SARA" },
-  { value: "fitnah_hoaks", label: "Fitnah atau informasi bohong" },
-  { value: "spam_promosi", label: "Spam atau promosi" },
-  { value: "data_pribadi", label: "Membuka data pribadi orang lain" },
-  { value: "di_luar_topik", label: "Di luar topik petisi" },
-];
 
 /** Status yang tidak punya diskusi sama sekali, dan yang diskusinya hanya baca. */
 const TANPA_DISKUSI = new Set(["draf", "menunggu_pemeriksaan"]);

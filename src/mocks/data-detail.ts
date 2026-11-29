@@ -200,6 +200,8 @@ export function detailPublik(nomor: string, peran: string | null): S["DetailPeti
       diubah_pada: "2026-11-05T03:00:00Z",
       alasan: null,
       tautan_hasil: null,
+      alat_kelengkapan: "Komisi X",
+      catatan: "Petisi masuk agenda rapat kerja Komisi X bersama Kementerian Pendidikan Dasar dan Menengah.",
     };
   }
   if (tolak) {

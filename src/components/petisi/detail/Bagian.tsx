@@ -284,10 +284,10 @@ export function KartuTanggapan({ t, redup }: { t: S["TanggapanDto"]; redup?: boo
 function BlokDpr({ dpr }: { dpr: S["PembahasanDprDto"] }) {
   const teks =
     dpr.status === "dijadwalkan"
-      ? `Dijadwalkan dibahas DPR${dpr.tanggal_pembahasan ? ` pada ${formatTanggal(dpr.tanggal_pembahasan)}` : ""}.`
+      ? `Dijadwalkan dibahas ${dpr.alat_kelengkapan ? `di ${dpr.alat_kelengkapan}` : "DPR"}${dpr.tanggal_pembahasan ? ` pada ${formatTanggal(dpr.tanggal_pembahasan)}` : ""}.`
       : dpr.status === "tidak_dibahas"
         ? `DPR memutuskan tidak membahas petisi ini${dpr.alasan ? `: ${dpr.alasan}` : "."}`
-        : "Pembahasan DPR selesai.";
+        : `Pembahasan DPR${dpr.alat_kelengkapan ? ` di ${dpr.alat_kelengkapan}` : ""} selesai.`;
   return (
     <KotakInfo ikon={<Landmark />}>
       {teks}
@@ -299,6 +299,7 @@ function BlokDpr({ dpr }: { dpr: S["PembahasanDprDto"] }) {
           </a>
         </>
       )}
+      {dpr.catatan && <span className="mt-2 block text-fg">{dpr.catatan}</span>}
     </KotakInfo>
   );
 }

@@ -1,5 +1,6 @@
 import { instansi, kategori, petisi } from "../data";
 import { butuhMasuk, galat, json, type Rute } from "../util";
+import { ruteAsisten } from "./warga-asisten";
 import { ruteDiskusi } from "./warga-diskusi";
 import { ruteDraf } from "./warga-draf";
 import { petisiSaya, tautanDraf, tokenAcak } from "./warga-toko";
@@ -66,6 +67,7 @@ const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 export const ruteWarga: Rute[] = [
   ...ruteDraf,
   ...ruteDiskusi,
+  ...ruteAsisten,
   [
     "GET",
     "/api/v1/petitions/similar",

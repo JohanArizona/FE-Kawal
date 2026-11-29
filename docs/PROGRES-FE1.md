@@ -54,7 +54,7 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-G03: rekomendasi diambil dari kategori sama, lalu instansi sama, lalu petisi terbaru bila kurang dari 4.
 - SCR-G05: kutipan tanggapan di tiap baris memakai `ringkasan_tanggapan` (kontrak API 77 endpoint), dipotong 3 baris di web dan 2 baris di seluler.
 - SCR-G06: tautan "Lihat petisi serupa" per baris tidak ditampilkan karena `ButirPetisiDitolakDto` tidak memuat petisi serupa (hanya ada di detail `penolakan.petisi_serupa`). Tautan itu tersedia di halaman G07.
-- SCR-P01: Figma menampilkan Nama dan Instansi terkunci, tetapi API tidak punya endpoint untuk membaca data undangan dari token (hanya `POST /staff/activate` dengan `token` + `sandi`). Kedua isian tidak ditampilkan.
+- SCR-P01: Nama dan Instansi terkunci diambil dari `GET /api/v1/staff/activate?token=` (`InfoUndanganDto`) di Server Component sebelum form tampil. Token kosong atau TOKEN_TIDAK_SAH langsung menampilkan pesan minta undangan ulang.
 - SCR-P04: API tidak punya status "dipertimbangkan DPR" untuk filter. Tab DPR menggabungkan `status=ditanggapi` berlabel `dipertimbangkan_dpr` dan `status=dijadwalkan_dpr` (tanpa kursor lanjutan). Jumlah tab dihitung dari halaman pertama (maks 20/50).
 - SCR-P05: brief menyebut "alasan minta ulang" (Admin minta revisi), tetapi `DetailPetisiPetugasDto` tidak memuat data itu. Bagian tersebut tidak ditampilkan. Baris "Pembuat" di Figma juga tidak ada di DTO.
 - SCR-P08: Figma memuat "Alat kelengkapan DPR" dan "Catatan", tetapi `CatatDprDto` hanya punya `keputusan`, `tanggal`, `alasan`. Kedua isian itu tidak ditampilkan; tautan hasil dicatat lewat endpoint terpisah `POST .../dpr/result`.

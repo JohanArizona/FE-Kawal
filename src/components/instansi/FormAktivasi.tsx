@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { CheckCircle2, LinkIcon } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { ApiError, pesanGalatUmum, unwrap } from "@/lib/api/errors";
+import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/cn";
 import { Button, Input, useToast } from "@/components/ui";
 
@@ -24,11 +25,14 @@ export function kekuatanSandi(s: string): { nilai: number; label: string; sah: b
 
 type Keadaan = "isi" | "berhasil" | "token";
 
+type Undangan = components["schemas"]["InfoUndanganDto"];
+
 /**
- * Form SCR-P01 Aktivasi Akun Petugas: sandi baru + ulangi, indikator kekuatan, validasi klien
- * (minimal 12 karakter, huruf dan angka), lalu POST /api/v1/staff/activate.
+ * Form SCR-P01 Aktivasi Akun Petugas: nama dan instansi terkunci dari undangan, sandi baru + ulangi,
+ * indikator kekuatan, validasi klien (minimal 12 karakter, huruf dan angka), lalu POST /api/v1/staff/activate.
+ * `token` null berarti tautan tidak sah (tidak ada token atau GET membalas TOKEN_TIDAK_SAH).
  */
-export function FormAktivasi({ token }: { token: string | null }) {
+export function FormAktivasi({ token, undangan }: { token: string | null; undangan: Undangan | null }) {
   const toast = useToast();
   const [sandi, setSandi] = useState("");
   const [ulang, setUlang] = useState("");
@@ -90,6 +94,26 @@ export function FormAktivasi({ token }: { token: string | null }) {
 
   return (
     <form onSubmit={kirim} noValidate className="flex flex-col gap-5">
+      {undangan && (
+        <>
+          {/* Email tersembunyi membantu pengelola sandi peramban menyimpan pasangan email dan sandi. */}
+          <input type="hidden" name="username" autoComplete="username" value={undangan.email} readOnly />
+          <Input
+            label="Nama"
+            name="nama"
+            value={undangan.nama}
+            readOnly
+            bantuan="Terkunci. Diatur oleh Admin."
+          />
+          <Input
+            label="Instansi"
+            name="instansi"
+            value={undangan.instansi.nama}
+            readOnly
+            bantuan="Terkunci. Diatur oleh Admin."
+          />
+        </>
+      )}
       <div className="flex flex-col gap-3">
         <Input
           label="Kata sandi baru"

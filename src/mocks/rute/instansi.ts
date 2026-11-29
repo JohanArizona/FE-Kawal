@@ -40,6 +40,22 @@ function draf(p: NonNullable<ReturnType<typeof cari>>): S["TanggapanDto"] {
 export const ruteInstansi: Rute[] = [
   // SCR-P01. Token "kedaluwarsa" atau "dipakai" -> TOKEN_TIDAK_SAH, token lain diterima.
   [
+    "GET",
+    "/api/v1/staff/activate",
+    (ctx) => {
+      const token = ctx.query.get("token") ?? "";
+      if (!token || ["kedaluwarsa", "dipakai"].includes(token))
+        return galat(400, "TOKEN_TIDAK_SAH", "Tautan aktivasi tidak dikenal, sudah dipakai, atau kedaluwarsa.");
+      const undangan: S["InfoUndanganDto"] = {
+        nama: "Dewi Saraswati",
+        email: "dewi.saraswati@kemnaker.go.id",
+        instansi: { kode: "kemnaker", nama: "Kementerian Ketenagakerjaan" },
+        kedaluwarsa_pada: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+      };
+      return json(undangan);
+    },
+  ],
+  [
     "POST",
     "/api/v1/staff/activate",
     async ({ body }) => {

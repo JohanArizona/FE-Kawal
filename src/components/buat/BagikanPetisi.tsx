@@ -37,17 +37,17 @@ export function BagikanPetisi({ path, pesan }: { path: string; pesan: string }) 
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-center gap-2 max-sm:hidden">
-        <Button variant="ghost" onClick={salin} iconLeft={<Link2 aria-hidden />}>
+      <div className="flex flex-wrap items-center justify-center gap-1 max-sm:hidden">
+        <Button variant="ghost" onClick={salin} iconLeft={<Link2 aria-hidden />} className="px-3">
           Salin tautan
         </Button>
         <Button onClick={wa} iconLeft={<IkonWhatsApp />} size="l" className="h-12">
           WhatsApp
         </Button>
-        <Button variant="ghost" onClick={x} iconLeft={<IkonX />}>
+        <Button variant="ghost" onClick={x} iconLeft={<IkonX />} className="px-3">
           X
         </Button>
-        <Button variant="ghost" onClick={fb} iconLeft={<IkonFacebook />}>
+        <Button variant="ghost" onClick={fb} iconLeft={<IkonFacebook />} className="px-3">
           Facebook
         </Button>
       </div>

@@ -213,12 +213,27 @@ export const ruteAkun: Rute[] = [
     },
   ],
 
+  /*
+   * Staf (Admin/Petugas). Email berisi "terkunci" -> 423 AKUN_TERKUNCI, "nonaktif" -> 403 AKSES_DITOLAK,
+   * sandi "salah" -> 401 KREDENSIAL_SALAH. Token atur ulang/aktivasi "salah" -> 400 TOKEN_TIDAK_SAH.
+   */
   [
     "POST",
     "/api/v1/staff/login",
     async ({ body }) => {
       const b = await body();
-      if (!b.email || !b.sandi) return galat(401, "KREDENSIAL_SALAH", "Email atau sandi salah.");
+      const email = String(b.email ?? "");
+      if (!email || !b.sandi || b.sandi === "salah")
+        return galat(401, "KREDENSIAL_SALAH", "Email atau sandi salah.");
+      if (email.includes("terkunci"))
+        return galat(423, "AKUN_TERKUNCI", "Akun terkunci 30 menit.", {
+          sampai: isoDari(Date.now() + 30 * MENIT),
+        });
+      if (email.includes("nonaktif")) return galat(403, "AKSES_DITOLAK", "Akun tidak aktif.");
+      const c = catatanOtp(email);
+      if (Date.now() - c.terakhirKirim < MENIT)
+        return galat(429, "OTP_TERLALU_CEPAT", "Tunggu 60 detik sebelum meminta kode baru.");
+      c.terakhirKirim = Date.now();
       return json({ pesan: "Kode verifikasi sudah dikirim ke email Anda." }, 202);
     },
   ],
@@ -227,9 +242,43 @@ export const ruteAkun: Rute[] = [
     "/api/v1/staff/otp",
     async ({ body }) => {
       const b = await body();
-      if (b.kode !== "123456") return galat(401, "OTP_SALAH", "Kode OTP salah.", { sisa_percobaan: 2 });
-      const peran: Peran = String(b.email).includes("petugas") ? "petugas" : "admin";
+      const email = String(b.email ?? "");
+      const c = catatanOtp(email);
+      if (c.kunciSampai && c.kunciSampai > Date.now())
+        return galat(429, "OTP_TERKUNCI", "Kode salah 3 kali.", { coba_lagi_pada: isoDari(c.kunciSampai) });
+      if (b.kode === "000000") return galat(401, "OTP_KEDALUWARSA", "Kode OTP sudah kedaluwarsa.");
+      if (b.kode !== "123456") {
+        c.salah += 1;
+        if (c.salah >= 3) {
+          c.kunciSampai = Date.now() + 15 * MENIT;
+          c.salah = 0;
+          return galat(429, "OTP_TERKUNCI", "Kode salah 3 kali.", { coba_lagi_pada: isoDari(c.kunciSampai) });
+        }
+        return galat(401, "OTP_SALAH", "Kode OTP salah.", { sisa_percobaan: 3 - c.salah });
+      }
+      otp.delete(email);
+      const peran: Peran = email.includes("petugas") ? "petugas" : "admin";
       return denganCookie(json(profil[peran]), setSesi(peran));
     },
   ],
+  [
+    "POST",
+    "/api/v1/staff/forgot-password",
+    () => json({ pesan: "Bila email milik staf aktif, tautan atur ulang sudah dikirim." }, 202),
+  ],
+  ...(["/api/v1/staff/reset-password", "/api/v1/staff/activate"] as const).map((path): Rute => [
+    "POST",
+    path,
+    async ({ body }) => {
+      const b = await body();
+      if (!b.token || b.token === "salah")
+        return galat(400, "TOKEN_TIDAK_SAH", "Token tidak dikenal, sudah dipakai, atau kedaluwarsa.");
+      const sandi = String(b.sandi ?? "");
+      if (sandi.length < 12 || !/[A-Za-z]/.test(sandi) || !/\d/.test(sandi))
+        return galat(422, "VALIDASI_GAGAL", "Sandi tidak sah.", {
+          isian: [{ isian: "sandi", aturan: "kuat", pesan: "Minimal 12 karakter berisi huruf dan angka." }],
+        });
+      return new Response(null, { status: 204 });
+    },
+  ]),
 ];

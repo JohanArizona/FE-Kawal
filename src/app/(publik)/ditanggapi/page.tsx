@@ -138,6 +138,11 @@ async function Daftar({ query, hrefHalaman }: { query: Query; hrefHalaman: (h: n
             tautan={[{ href: `/petisi/${p.nomor}#tanggapan`, label: "Baca tanggapan lengkap" }]}
           >
             <p className="text-body-s text-fg-secondary">{p.instansi.nama}</p>
+            {p.ringkasan_tanggapan && (
+              <blockquote className="line-clamp-2 text-body-s text-fg sm:line-clamp-3">
+                “{p.ringkasan_tanggapan.trim()}”
+              </blockquote>
+            )}
           </BarisDaftar>
         ))}
       </div>

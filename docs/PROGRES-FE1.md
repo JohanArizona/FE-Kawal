@@ -52,7 +52,7 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-G03: kode `peristiwa` di `/timeline` tidak didokumentasikan di OpenAPI. Label dipetakan dari status `ke` (draf, aktif, menunggu_tanggapan, ...) dengan cadangan kode yang dirapikan.
 - SCR-G03: dengan `loading.tsx`, `notFound()` merender halaman 404 yang benar tetapi kode HTTP tetap 200 karena halaman dialirkan (perilaku Next.js).
 - SCR-G03: rekomendasi diambil dari kategori sama, lalu instansi sama, lalu petisi terbaru bila kurang dari 4.
-- SCR-G05: Figma menampilkan kutipan tanggapan di tiap baris, tetapi `ButirPetisiDitanggapiDto` tidak memuat penjelasan tanggapan. Kutipan tidak ditampilkan; isi lengkap ada di Detail Petisi.
+- SCR-G05: kutipan tanggapan di tiap baris memakai `ringkasan_tanggapan` (kontrak API 77 endpoint), dipotong 3 baris di web dan 2 baris di seluler.
 - SCR-G06: tautan "Lihat petisi serupa" per baris tidak ditampilkan karena `ButirPetisiDitolakDto` tidak memuat petisi serupa (hanya ada di detail `penolakan.petisi_serupa`). Tautan itu tersedia di halaman G07.
 - SCR-P01: Figma menampilkan Nama dan Instansi terkunci, tetapi API tidak punya endpoint untuk membaca data undangan dari token (hanya `POST /staff/activate` dengan `token` + `sandi`). Kedua isian tidak ditampilkan.
 - SCR-P04: API tidak punya status "dipertimbangkan DPR" untuk filter. Tab DPR menggabungkan `status=ditanggapi` berlabel `dipertimbangkan_dpr` dan `status=dijadwalkan_dpr` (tanpa kursor lanjutan). Jumlah tab dihitung dari halaman pertama (maks 20/50).

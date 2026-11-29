@@ -192,6 +192,8 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     jumlah_dukungan: 31_208,
     dipertimbangkan_dpr: false,
     gambar_utama: "/contoh/kios.jpg",
+    ringkasan_tanggapan:
+      "Mulai Januari 2027, pemeriksaan kesehatan jiwa dasar di puskesmas ditanggung penuh JKN. Kemenkes akan menerbitkan surat edaran dan melatih 4.000 tenaga kesehatan.",
     terbit_pada: "2026-11-25T03:00:00Z",
   },
   {
@@ -205,6 +207,8 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     jumlah_dukungan: 18_744,
     dipertimbangkan_dpr: false,
     gambar_utama: "/gambar/hero-istana.jpg",
+    ringkasan_tanggapan:
+      "Kemenkes sedang mengkaji ulang formularium nasional bersama BPJS Kesehatan. Hasil kajian harga obat kronis diumumkan paling lambat Maret 2027.",
     terbit_pada: "2026-11-22T03:00:00Z",
   },
   {
@@ -218,6 +222,8 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     jumlah_dukungan: 12_380,
     dipertimbangkan_dpr: false,
     gambar_utama: "/contoh/sampah.jpg",
+    ringkasan_tanggapan:
+      "Data kualitas udara per kecamatan akan dibuka di portal ISPU mulai Desember 2026, diperbarui setiap jam dari 120 stasiun pemantau.",
     terbit_pada: "2026-11-18T03:00:00Z",
   },
   {
@@ -231,6 +237,8 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     jumlah_dukungan: 104_882,
     dipertimbangkan_dpr: true,
     gambar_utama: "/contoh/mahasiswa.jpg",
+    ringkasan_tanggapan:
+      "Penambahan kuota guru PPPK di daerah 3T dibahas bersama Kemenpan-RB dan Komisi X DPR karena menyangkut anggaran tahun 2027.",
     terbit_pada: "2026-10-30T03:00:00Z",
   },
   {
@@ -244,6 +252,8 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     jumlah_dukungan: 10_514,
     dipertimbangkan_dpr: false,
     gambar_utama: "/contoh/bus.jpg",
+    ringkasan_tanggapan:
+      "Kewajiban helm SNI sudah diatur dalam UU LLAJ. Kemenhub tidak menerbitkan aturan baru, tetapi meminta aplikator memperketat pemeriksaan mitra.",
     terbit_pada: "2026-10-12T03:00:00Z",
   },
 ];

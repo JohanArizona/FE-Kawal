@@ -1778,6 +1778,50 @@
         }
       }
     },
+    "/api/v1/agencies/report": {
+      "get": {
+        "tags": [
+          "referensi"
+        ],
+        "summary": "Rapor kepatuhan tanggapan seluruh instansi aktif",
+        "operationId": "instansi_rapor",
+        "responses": {
+          "200": {
+            "description": "Rapor kepatuhan seluruh instansi aktif (cache 60 detik)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaftarRaporInstansiDto"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Tidak berubah (ETag cocok)"
+          },
+          "429": {
+            "description": "BATAS_LAJU",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalatJson"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "GALAT_INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalatJson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/agency/inbox": {
       "get": {
         "tags": [
@@ -6119,6 +6163,66 @@
       }
     },
     "/api/v1/staff/activate": {
+      "get": {
+        "tags": [
+          "staf"
+        ],
+        "summary": "Periksa token undangan dan baca data petugas untuk aktivasi",
+        "operationId": "staf_aktivasi_info",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "description": "Token undangan dari tautan email.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data undangan petugas yang masih sah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfoUndanganDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "TOKEN_TIDAK_SAH: token tidak dikenal, sudah dipakai, atau kedaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalatJson"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "BATAS_LAJU",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalatJson"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "GALAT_INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalatJson"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "staf"
@@ -6976,6 +7080,7 @@
           "jumlah_dukungan",
           "dipertimbangkan_dpr",
           "sikap",
+          "ringkasan_tanggapan",
           "terbit_pada"
         ],
         "properties": {
@@ -7016,6 +7121,10 @@
           "nomor": {
             "type": "string",
             "description": "Nomor publik."
+          },
+          "ringkasan_tanggapan": {
+            "type": "string",
+            "description": "Kutipan ~200 karakter awal penjelasan tanggapan terbit terbaru (`SCR-G05`)."
           },
           "sikap": {
             "type": "string",
@@ -7133,7 +7242,7 @@
       },
       "CatatDprDto": {
         "type": "object",
-        "description": "Badan permintaan pencatatan tahap DPR (`POST /api/v1/agency/petitions/{id}/dpr`, FR-47).",
+        "description": "Badan permintaan pencatatan tahap DPR (`POST /api/v1/agency/petitions/{id}/dpr`, FR-47, SCR-P08).",
         "required": [
           "keputusan"
         ],
@@ -7144,6 +7253,21 @@
               "null"
             ],
             "description": "Alasan tidak dibahas (10–1.000 karakter), wajib bila `tidak_dibahas`."
+          },
+          "alat_kelengkapan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nama alat kelengkapan DPR (mis. `\"Komisi IX\"`, 2–120 karakter); wajib bila `dijadwalkan`, opsional bila `tidak_dibahas`.",
+            "example": "Komisi IX"
+          },
+          "catatan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Catatan tambahan opsional (maksimal 1.000 karakter)."
           },
           "keputusan": {
             "type": "string",
@@ -7376,6 +7500,22 @@
               "$ref": "#/components/schemas/PetisiMiripDto"
             },
             "description": "Maksimal 5 petisi publik yang mirip, urut skor tertinggi lalu dukungan terbanyak."
+          }
+        }
+      },
+      "DaftarRaporInstansiDto": {
+        "type": "object",
+        "description": "Daftar rapor kepatuhan seluruh instansi aktif (`GET /api/v1/agencies/report`, SCR-I03).",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaporInstansiDto"
+            },
+            "description": "Rapor tiap instansi aktif."
           }
         }
       },
@@ -7753,6 +7893,17 @@
               {
                 "$ref": "#/components/schemas/PembahasanDprDto",
                 "description": "Status pembahasan DPR, bila ada."
+              }
+            ]
+          },
+          "permintaan_ulang": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PermintaanUlangDto",
+                "description": "Permintaan tanggapan ulang aktif dari Admin (`SCR-P05`), `null` bila tidak ada."
               }
             ]
           },
@@ -8471,6 +8622,35 @@
           }
         }
       },
+      "InfoUndanganDto": {
+        "type": "object",
+        "description": "Informasi undangan aktivasi petugas untuk mengisi kolom terkunci di `SCR-P01`.",
+        "required": [
+          "nama",
+          "email",
+          "instansi",
+          "kedaluwarsa_pada"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Alamat email petugas."
+          },
+          "instansi": {
+            "$ref": "#/components/schemas/InstansiDto",
+            "description": "Instansi penugasan petugas."
+          },
+          "kedaluwarsa_pada": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu kedaluwarsa tautan undangan (RFC 3339)."
+          },
+          "nama": {
+            "type": "string",
+            "description": "Nama lengkap petugas yang diundang."
+          }
+        }
+      },
       "InstansiDto": {
         "type": "object",
         "description": "Satu instansi.",
@@ -9163,7 +9343,7 @@
       },
       "PembahasanDprDto": {
         "type": "object",
-        "description": "Status pembahasan DPR pada satu petisi (FR-47, FR-48).",
+        "description": "Status pembahasan DPR pada satu petisi (FR-47, FR-48, SCR-P08).",
         "required": [
           "status",
           "diubah_pada"
@@ -9175,6 +9355,20 @@
               "null"
             ],
             "description": "Alasan bila `tidak_dibahas`."
+          },
+          "alat_kelengkapan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Alat kelengkapan DPR yang membahas (mis. `\"Komisi IX\"`), bila ada."
+          },
+          "catatan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Catatan tambahan opsional tahap DPR, bila ada."
           },
           "diubah_pada": {
             "type": "string",
@@ -9370,6 +9564,31 @@
               "null"
             ],
             "description": "Catatan tambahan Admin, bila ada."
+          }
+        }
+      },
+      "PermintaanUlangDto": {
+        "type": "object",
+        "description": "Informasi permintaan tanggapan ulang aktif dari Admin (`SCR-P05`, FR-52).",
+        "required": [
+          "alasan",
+          "diminta_pada",
+          "tenggat"
+        ],
+        "properties": {
+          "alasan": {
+            "type": "string",
+            "description": "Alasan Admin meminta tanggapan ulang."
+          },
+          "diminta_pada": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu permintaan tanggapan ulang dibuat (RFC 3339)."
+          },
+          "tenggat": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Tenggat 14 hari baru untuk tanggapan ulang (RFC 3339)."
           }
         }
       },
@@ -9698,6 +9917,51 @@
           "peran": {
             "type": "string",
             "description": "Peran: `warga`, `admin`, atau `petugas`."
+          }
+        }
+      },
+      "RaporInstansiDto": {
+        "type": "object",
+        "description": "Rapor kepatuhan satu instansi aktif (`SCR-I03`).",
+        "required": [
+          "instansi",
+          "wajib_dijawab",
+          "tepat_waktu",
+          "lewat_tenggat",
+          "masih_berjalan"
+        ],
+        "properties": {
+          "instansi": {
+            "$ref": "#/components/schemas/InstansiDto",
+            "description": "Identitas instansi."
+          },
+          "lewat_tenggat": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Jumlah petisi lewat tenggat (belum dijawab atau dijawab terlambat)."
+          },
+          "masih_berjalan": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Jumlah petisi masih menunggu tanggapan dan belum lewat tenggat."
+          },
+          "rata_hari_terlambat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Rata-rata hari keterlambatan WIB untuk petisi lewat tenggat (`null` bila tidak ada keterlambatan)."
+          },
+          "tepat_waktu": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Jumlah petisi ditanggapi tepat waktu."
+          },
+          "wajib_dijawab": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Jumlah petisi yang masuk kewajiban tanggapan (>= 10.000 dukungan)."
           }
         }
       },

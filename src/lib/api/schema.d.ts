@@ -328,6 +328,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agencies/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rapor kepatuhan tanggapan seluruh instansi aktif */
+        get: operations["instansi_rapor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agency/inbox": {
         parameters: {
             query?: never;
@@ -1072,7 +1089,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Periksa token undangan dan baca data petugas untuk aktivasi */
+        get: operations["staf_aktivasi_info"];
         put?: never;
         /** Aktivasi petugas: token undangan dan sandi baru */
         post: operations["staf_aktivasi"];
@@ -1403,6 +1421,8 @@ export interface components {
             kategori: components["schemas"]["KategoriDto"];
             /** @description Nomor publik. */
             nomor: string;
+            /** @description Kutipan ~200 karakter awal penjelasan tanggapan terbit terbaru (`SCR-G05`). */
+            ringkasan_tanggapan: string;
             /** @description Sikap tanggapan terbit terbaru. */
             sikap: string;
             /** @description Status petisi. */
@@ -1462,10 +1482,17 @@ export interface components {
             /** @description Status akun (`belum_aktif`, `aktif`, `nonaktif`). */
             status: string;
         };
-        /** @description Badan permintaan pencatatan tahap DPR (`POST /api/v1/agency/petitions/{id}/dpr`, FR-47). */
+        /** @description Badan permintaan pencatatan tahap DPR (`POST /api/v1/agency/petitions/{id}/dpr`, FR-47, SCR-P08). */
         CatatDprDto: {
             /** @description Alasan tidak dibahas (10–1.000 karakter), wajib bila `tidak_dibahas`. */
             alasan?: string | null;
+            /**
+             * @description Nama alat kelengkapan DPR (mis. `"Komisi IX"`, 2–120 karakter); wajib bila `dijadwalkan`, opsional bila `tidak_dibahas`.
+             * @example Komisi IX
+             */
+            alat_kelengkapan?: string | null;
+            /** @description Catatan tambahan opsional (maksimal 1.000 karakter). */
+            catatan?: string | null;
             /** @description Keputusan DPR: `dijadwalkan` atau `tidak_dibahas`. */
             keputusan: string;
             /** @description Tanggal jadwal pembahasan format `YYYY-MM-DD` (WIB), wajib bila `dijadwalkan`. */
@@ -1574,6 +1601,11 @@ export interface components {
         DaftarPetisiMiripDto: {
             /** @description Maksimal 5 petisi publik yang mirip, urut skor tertinggi lalu dukungan terbanyak. */
             data: components["schemas"]["PetisiMiripDto"][];
+        };
+        /** @description Daftar rapor kepatuhan seluruh instansi aktif (`GET /api/v1/agencies/report`, SCR-I03). */
+        DaftarRaporInstansiDto: {
+            /** @description Rapor tiap instansi aktif. */
+            data: components["schemas"]["RaporInstansiDto"][];
         };
         /** @description Angka agregat dasbor pengawasan Admin (`GET /api/v1/admin/dashboard`, FR-49, B5). */
         DasborAdminDto: {
@@ -1733,6 +1765,7 @@ export interface components {
             /** @description Nomor publik. */
             nomor: string;
             pembahasan_dpr?: null | components["schemas"]["PembahasanDprDto"];
+            permintaan_ulang?: null | components["schemas"]["PermintaanUlangDto"];
             /** @description Ringkasan diskusi hanya baca (B5). */
             ringkasan_diskusi: components["schemas"]["RingkasanDiskusiPetugasDto"];
             /** @description Riwayat tanggapan yang sudah terbit atau digantikan. */
@@ -2063,6 +2096,20 @@ export interface components {
              */
             disembunyikan_otomatis: number;
         };
+        /** @description Informasi undangan aktivasi petugas untuk mengisi kolom terkunci di `SCR-P01`. */
+        InfoUndanganDto: {
+            /** @description Alamat email petugas. */
+            email: string;
+            /** @description Instansi penugasan petugas. */
+            instansi: components["schemas"]["InstansiDto"];
+            /**
+             * Format: date-time
+             * @description Waktu kedaluwarsa tautan undangan (RFC 3339).
+             */
+            kedaluwarsa_pada: string;
+            /** @description Nama lengkap petugas yang diundang. */
+            nama: string;
+        };
         /** @description Satu instansi. */
         InstansiDto: {
             /** @description Kode stabil huruf kecil `snake_case`. */
@@ -2384,10 +2431,14 @@ export interface components {
              */
             kode: string;
         };
-        /** @description Status pembahasan DPR pada satu petisi (FR-47, FR-48). */
+        /** @description Status pembahasan DPR pada satu petisi (FR-47, FR-48, SCR-P08). */
         PembahasanDprDto: {
             /** @description Alasan bila `tidak_dibahas`. */
             alasan?: string | null;
+            /** @description Alat kelengkapan DPR yang membahas (mis. `"Komisi IX"`), bila ada. */
+            alat_kelengkapan?: string | null;
+            /** @description Catatan tambahan opsional tahap DPR, bila ada. */
+            catatan?: string | null;
             /**
              * Format: date-time
              * @description Waktu terakhir diubah (RFC 3339).
@@ -2469,6 +2520,21 @@ export interface components {
             alasan_teks: string[];
             /** @description Catatan tambahan Admin, bila ada. */
             catatan?: string | null;
+        };
+        /** @description Informasi permintaan tanggapan ulang aktif dari Admin (`SCR-P05`, FR-52). */
+        PermintaanUlangDto: {
+            /** @description Alasan Admin meminta tanggapan ulang. */
+            alasan: string;
+            /**
+             * Format: date-time
+             * @description Waktu permintaan tanggapan ulang dibuat (RFC 3339).
+             */
+            diminta_pada: string;
+            /**
+             * Format: date-time
+             * @description Tenggat 14 hari baru untuk tanggapan ulang (RFC 3339).
+             */
+            tenggat: string;
         };
         /** @description Balasan kirim OTP; sama untuk email terdaftar maupun tidak (anti-enumerasi). */
         PesanDto: {
@@ -2621,6 +2687,36 @@ export interface components {
             notifikasi_belum_dibaca: number;
             /** @description Peran: `warga`, `admin`, atau `petugas`. */
             peran: string;
+        };
+        /** @description Rapor kepatuhan satu instansi aktif (`SCR-I03`). */
+        RaporInstansiDto: {
+            /** @description Identitas instansi. */
+            instansi: components["schemas"]["InstansiDto"];
+            /**
+             * Format: int64
+             * @description Jumlah petisi lewat tenggat (belum dijawab atau dijawab terlambat).
+             */
+            lewat_tenggat: number;
+            /**
+             * Format: int64
+             * @description Jumlah petisi masih menunggu tanggapan dan belum lewat tenggat.
+             */
+            masih_berjalan: number;
+            /**
+             * Format: double
+             * @description Rata-rata hari keterlambatan WIB untuk petisi lewat tenggat (`null` bila tidak ada keterlambatan).
+             */
+            rata_hari_terlambat?: number | null;
+            /**
+             * Format: int64
+             * @description Jumlah petisi ditanggapi tepat waktu.
+             */
+            tepat_waktu: number;
+            /**
+             * Format: int64
+             * @description Jumlah petisi yang masuk kewajiban tanggapan (>= 10.000 dukungan).
+             */
+            wajib_dijawab: number;
         };
         /** @description Jumlah laporan per alasan tanpa identitas pelapor (FR-63). */
         RincianAlasanDto: {
@@ -4251,6 +4347,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DaftarInstansi"];
+                };
+            };
+            /** @description Tidak berubah (ETag cocok) */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BATAS_LAJU */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalatJson"];
+                };
+            };
+            /** @description GALAT_INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalatJson"];
+                };
+            };
+        };
+    };
+    instansi_rapor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rapor kepatuhan seluruh instansi aktif (cache 60 detik) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaftarRaporInstansiDto"];
                 };
             };
             /** @description Tidak berubah (ETag cocok) */
@@ -7558,6 +7699,56 @@ export interface operations {
             };
             /** @description TIDAK_DITEMUKAN */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalatJson"];
+                };
+            };
+            /** @description BATAS_LAJU */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalatJson"];
+                };
+            };
+            /** @description GALAT_INTERNAL */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalatJson"];
+                };
+            };
+        };
+    };
+    staf_aktivasi_info: {
+        parameters: {
+            query: {
+                /** @description Token undangan dari tautan email. */
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Data undangan petugas yang masih sah */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoUndanganDto"];
+                };
+            };
+            /** @description TOKEN_TIDAK_SAH: token tidak dikenal, sudah dipakai, atau kedaluwarsa */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

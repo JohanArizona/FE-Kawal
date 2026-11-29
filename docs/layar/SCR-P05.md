@@ -24,6 +24,8 @@ File Figma: https://www.figma.com/design/4VbetLmVsHNgdH1M1YCCGP/Kawal (halaman *
 ## Aturan dan perilaku
 
 - Tombol muncul sesuai status.
+- Bila `permintaan_ulang` tidak `null`, tampilkan kotak permintaan tanggapan ulang dari Admin di atas riwayat tanggapan: alasan, tanggal diminta, dan tenggat baru (14 hari). Tombol Tulis Tanggapan memakai tenggat ini. API hanya memberi permintaan ulang yang sedang aktif, bukan daftar permintaan lama; versi tanggapan lama tetap terlihat di `riwayat_tanggapan` dengan status digantikan.
+- Bila `pembahasan_dpr` memuat `alat_kelengkapan` atau `catatan`, tampilkan di bagian tahap DPR.
 - Petugas tidak bisa menulis komentar.
 
 ## Keadaan yang wajib ada
@@ -63,6 +65,7 @@ Respons:
 - `linimasa`: ButirLinimasaDto[] — Linimasa peristiwa petisi.
 - `nomor`: string — Nomor publik.
 - `pembahasan_dpr`?: null | PembahasanDprDto
+- `permintaan_ulang`?: null | PermintaanUlangDto — Permintaan tanggapan ulang aktif dari Admin (`SCR-P05`), `null` bila tidak ada.
 - `ringkasan_diskusi`: RingkasanDiskusiPetugasDto — Ringkasan diskusi hanya baca (B5).
 - `riwayat_tanggapan`: TanggapanDto[] — Riwayat tanggapan yang sudah terbit atau digantikan.
 - `sebaran`: SebaranProvinsiDto[] — Sebaran dukungan per provinsi.
@@ -106,8 +109,15 @@ Respons:
 - `peristiwa`: string — Kode peristiwa.
 - `waktu`: string — Waktu kejadian (RFC 3339).
 
-**`PembahasanDprDto`** — Status pembahasan DPR pada satu petisi (FR-47, FR-48).
+**`PermintaanUlangDto`** — Informasi permintaan tanggapan ulang aktif dari Admin (`SCR-P05`, FR-52).
+- `alasan`: string — Alasan Admin meminta tanggapan ulang.
+- `diminta_pada`: string — Waktu permintaan tanggapan ulang dibuat (RFC 3339).
+- `tenggat`: string — Tenggat 14 hari baru untuk tanggapan ulang (RFC 3339).
+
+**`PembahasanDprDto`** — Status pembahasan DPR pada satu petisi (FR-47, FR-48, SCR-P08).
 - `alasan`?: string | null — Alasan bila `tidak_dibahas`.
+- `alat_kelengkapan`?: string | null — Alat kelengkapan DPR yang membahas (mis. `"Komisi IX"`), bila ada.
+- `catatan`?: string | null — Catatan tambahan opsional tahap DPR, bila ada.
 - `diubah_pada`: string — Waktu terakhir diubah (RFC 3339).
 - `status`: string — Status DPR (`dijadwalkan`, `tidak_dibahas`, `selesai`).
 - `tanggal_pembahasan`?: string | null — Tanggal jadwal pembahasan (YYYY-MM-DD WIB), bila ada.

@@ -17,7 +17,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - [x] SCR-G06: Petisi ditolak di `/ditolak`. Info "Petisi ditolak tidak dapat didukung", baris bergambar dengan tag Ditolak + tanggal, judul, alasan, "Lihat detail penolakan" (ke `#alasan` di G07), seluruh baris menuju Detail, tanpa tombol Dukung, Pagination, kerangka, kosong, galat. Mock `GET /petitions/rejected`.
 - [x] SCR-P01: Aktivasi di `/instansi/aktivasi?token=`. Layout auth Petugas kini latar merah + foto + kartu putih (`KartuStaf`) dan catatan akses khusus. Sandi baru + ulangi, indikator kekuatan 4 bilah, validasi klien (min. 12, huruf + angka, harus sama), keadaan berhasil (ke Masuk), TOKEN_TIDAK_SAH/tanpa token (minta undangan ulang), VALIDASI_GAGAL ke isian, galat lain toast. Mock: token `kedaluwarsa`/`dipakai` ditolak.
 - [x] SCR-P02 (+P03, lupa sandi): halaman `/instansi/masuk`, `/instansi/otp`, `/instansi/lupa-sandi` memakai kartu dan judul sesuai Figma. Form dipasang sebagai placeholder karena `FormMasukStaf`, `FormOtpStaf`, `FormLupaSandi` milik FE 2. Di mode mock ada tautan ke Pilih peran supaya panel Petugas tetap bisa dicoba.
-- [ ] SCR-P04
+- [x] SCR-P04: Kotak masuk di `/instansi?tab=`. Tab Menunggu tanggapan, Ditanggapi, Dipertimbangkan DPR dengan jumlah; kartu dengan tag (Lewat Tenggat/status/DPR), tenggat, dukungan, chip sisa hari atau "Lewat n hari", tombol Tulis tanggapan (merah bila lewat tenggat) / Lanjutkan draf / Lihat tanggapan / Lihat detail; Muat lebih banyak berkursor; kosong per tab; galat. Nav staf kini memakai lencana Instansi/Admin, nama instansi petugas, dan label menu sesuai Figma. Mock panel Petugas dalam memori di `src/mocks/data-instansi.ts`.
 - [ ] SCR-P05
 - [ ] SCR-P06
 - [ ] SCR-P08
@@ -55,6 +55,7 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-G05: Figma menampilkan kutipan tanggapan di tiap baris, tetapi `ButirPetisiDitanggapiDto` tidak memuat penjelasan tanggapan. Kutipan tidak ditampilkan; isi lengkap ada di Detail Petisi.
 - SCR-G06: tautan "Lihat petisi serupa" per baris tidak ditampilkan karena `ButirPetisiDitolakDto` tidak memuat petisi serupa (hanya ada di detail `penolakan.petisi_serupa`). Tautan itu tersedia di halaman G07.
 - SCR-P01: Figma menampilkan Nama dan Instansi terkunci, tetapi API tidak punya endpoint untuk membaca data undangan dari token (hanya `POST /staff/activate` dengan `token` + `sandi`). Kedua isian tidak ditampilkan.
+- SCR-P04: API tidak punya status "dipertimbangkan DPR" untuk filter. Tab DPR menggabungkan `status=ditanggapi` berlabel `dipertimbangkan_dpr` dan `status=dijadwalkan_dpr` (tanpa kursor lanjutan). Jumlah tab dihitung dari halaman pertama (maks 20/50).
 - Dev server: HMR sisi server kadang tidak memperbarui komponen klien yang di-SSR sehingga muncul hydration mismatch. Restart `npm run dev` menyelesaikannya.
 - Halaman /dev/komponen di lebar 390 melebar 10px: penyebabnya OtpInput 6x56px, sudah diperbaiki di SCR-G02.
 - SCR-G02: kartu di Figma menulis "Dibuat {tanggal}", tetapi `RingkasanPetisiDto` hanya punya `tanggal_aktif` (waktu petisi aktif). Ditampilkan "Tayang {tanggal}" supaya sesuai data.

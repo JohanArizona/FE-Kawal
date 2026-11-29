@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Bell, ChevronDown, IdCard, LogOut, Menu, X } from "lucide-react";
+import { Bell, Building2, ChevronDown, IdCard, LogOut, Menu, X } from "lucide-react";
 import type { components } from "@/lib/api/schema";
 import { api } from "@/lib/api/client";
 import { pesanGalatUmum, unwrap } from "@/lib/api/errors";
@@ -29,15 +29,16 @@ const PUBLIK: Tautan[] = [
   { href: "/ditolak", label: "Petisi Ditolak" },
 ];
 
+/** Label sesuai Nav staf di Figma (SCR-A04, SCR-P04). */
 const ADMIN: Tautan[] = [
   { href: "/admin", label: "Dasbor" },
-  { href: "/admin/pemeriksaan", label: "Pemeriksaan" },
-  { href: "/admin/pengawasan", label: "Pengawasan" },
-  { href: "/admin/petugas", label: "Petugas" },
-  { href: "/admin/komentar", label: "Komentar" },
+  { href: "/admin/pemeriksaan", label: "Antrean Pemeriksaan" },
+  { href: "/admin/pengawasan", label: "Pengawasan Tanggapan" },
+  { href: "/admin/petugas", label: "Akun Petugas" },
+  { href: "/admin/komentar", label: "Moderasi Komentar" },
 ];
 
-const PETUGAS: Tautan[] = [{ href: "/instansi", label: "Kotak masuk" }];
+const PETUGAS: Tautan[] = [{ href: "/instansi", label: "Kotak Masuk" }];
 
 /** Menu akun warga (OVL-01). */
 const MENU_WARGA: Tautan[] = [
@@ -87,7 +88,14 @@ export function Nav({
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between pr-4 pl-6 lg:h-20 lg:px-12">
         <div className="flex items-center gap-12">
-          <Logo tone={merah ? "paper" : "ink"} href={beranda} />
+          <div className="flex items-center gap-3">
+            <Logo tone={merah ? "paper" : "ink"} href={beranda} />
+            {staf && (
+              <span className="inline-flex h-6 items-center rounded-full bg-inverse px-2.5 text-label-s text-white">
+                {peran === "admin" ? "Admin" : "Instansi"}
+              </span>
+            )}
+          </div>
           <nav aria-label="Navigasi utama" className="hidden items-center gap-8 lg:flex">
             {tautan.map((t) => (
               <Link
@@ -325,9 +333,16 @@ function MenuAkun({ profil, item, className }: { profil: Profil; item: Tautan[];
         aria-expanded={buka}
         aria-label="Menu akun"
         onClick={() => setBuka((b) => !b)}
-        className="flex items-center gap-1.5 rounded-full"
+        className="flex items-center gap-2.5 rounded-full"
       >
+        {profil.peran === "petugas" && profil.instansi && (
+          <span className="flex items-center gap-2 text-label-s text-fg [&_svg]:size-4 [&_svg]:stroke-[1.75]">
+            <Building2 aria-hidden className="text-fg-secondary" />
+            {profil.instansi.nama}
+          </span>
+        )}
         <Avatar nama={profil.nama} />
+        {profil.peran === "admin" && <span className="text-label-s text-fg">{profil.nama}</span>}
         <ChevronDown className="size-4 stroke-[1.75]" aria-hidden />
       </button>
       {buka && (

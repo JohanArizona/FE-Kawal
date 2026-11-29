@@ -247,3 +247,158 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     terbit_pada: "2026-10-12T03:00:00Z",
   },
 ];
+
+const cari = (nomor: string) => petisiPublik.find((p) => p.nomor === nomor)!;
+const jamLalu = (j: number) => new Date(Date.now() - j * 3_600_000).toISOString();
+
+/**
+ * Linimasa Beranda Warga (GET /me/feed). Jenis: petisi_baru, ambang_10000, tanggapan_terbit, perkembangan_didukung.
+ * Waktu dibuat relatif terhadap saat server mock berjalan supaya "x jam lalu" tetap masuk akal.
+ */
+export function feedWarga(): S["ButirFeedWargaDto"][] {
+  const ditanggapi = petisiDitanggapi.find((p) => p.nomor === "KWL-2026-000340")!;
+  const dasar: S["ButirFeedWargaDto"][] = [
+    { jenis: "ambang_10000", waktu: jamLalu(1), petisi: cari("KWL-2026-000388"), dukungan_saya: null },
+    {
+      jenis: "petisi_baru",
+      waktu: jamLalu(3),
+      petisi: cari("KWL-2026-000412"),
+      dukungan_saya: null,
+    },
+    {
+      jenis: "tanggapan_terbit",
+      waktu: jamLalu(26),
+      petisi: {
+        nomor: ditanggapi.nomor,
+        judul: ditanggapi.judul,
+        status: ditanggapi.status,
+        kategori: ditanggapi.kategori,
+        instansi: ditanggapi.instansi,
+        jumlah_dukungan: ditanggapi.jumlah_dukungan,
+        dipertimbangkan_dpr: ditanggapi.dipertimbangkan_dpr,
+        gambar_utama: null,
+        tanggal_aktif: "2026-04-20T03:00:00Z",
+        tanggal_tutup: "2026-10-20T16:59:59Z",
+      },
+      dukungan_saya: null,
+    },
+    {
+      jenis: "perkembangan_didukung",
+      waktu: jamLalu(5),
+      petisi: cari("KWL-2026-000405"),
+      dukungan_saya: { tanggal: "2026-10-02T04:00:00Z", terima_kabar: true },
+    },
+    { jenis: "petisi_baru", waktu: jamLalu(28), petisi: cari("KWL-2026-000399"), dukungan_saya: null },
+  ];
+  // Butir tambahan supaya gulir tanpa akhir (10 per halaman) bisa diuji.
+  const lain = petisiPublik
+    .filter((p) => !dasar.some((d) => d.petisi.nomor === p.nomor))
+    .map((p, n): S["ButirFeedWargaDto"] => ({
+      jenis:
+        p.status === "aktif" ? "petisi_baru" : p.jumlah_dukungan >= 10_000 ? "ambang_10000" : "petisi_baru",
+      waktu: jamLalu(30 + n * 9),
+      petisi: p,
+      dukungan_saya: null,
+    }));
+  return [...dasar, ...lain].sort((a, b) => b.waktu.localeCompare(a.waktu));
+}
+
+/** Petisi buatan warga dummy (GET /me/petitions), termasuk satu draf yang mengumpulkan pendukung awal. */
+export const petisiSaya: S["PetisiSayaDto"][] = [
+  {
+    id: "0193a7f2-2000-7000-8000-000000000001",
+    nomor: "KWL-2026-000412",
+    judul: "Hapus syarat batas usia pada lowongan kerja",
+    status: "aktif",
+    kategori: k("ketenagakerjaan"),
+    instansi: i("kemnaker"),
+    jumlah_dukungan: 9874,
+    jumlah_pendukung_awal: 5,
+    dipertimbangkan_dpr: false,
+    gambar_utama: "/contoh/kios.jpg",
+    dibuat_pada: "2026-08-02T03:00:00Z",
+    tanggal_aktif: "2026-08-12T03:00:00Z",
+    tanggal_tutup: "2027-02-12T16:59:59Z",
+    tautan_draf: null,
+    penolakan: null,
+  },
+  {
+    id: "0193a7f2-2000-7000-8000-000000000002",
+    nomor: "KWL-2026-000483",
+    judul: "Wajibkan ruang laktasi di stasiun KRL",
+    status: "draf",
+    kategori: k("transportasi"),
+    instansi: i("kemenhub"),
+    jumlah_dukungan: 0,
+    jumlah_pendukung_awal: 3,
+    dipertimbangkan_dpr: false,
+    gambar_utama: "/contoh/bus.jpg",
+    dibuat_pada: new Date(Date.now() - 4 * 86_400_000).toISOString(),
+    tanggal_aktif: null,
+    tanggal_tutup: null,
+    tautan_draf: "/d/contoh-token-draf",
+    penolakan: null,
+  },
+  {
+    id: "0193a7f2-2000-7000-8000-000000000003",
+    nomor: "KWL-2026-000466",
+    judul: "Subsidi transportasi untuk penyandang disabilitas",
+    status: "menunggu_pemeriksaan",
+    kategori: k("transportasi"),
+    instansi: i("kemenhub"),
+    jumlah_dukungan: 0,
+    jumlah_pendukung_awal: 5,
+    dipertimbangkan_dpr: false,
+    gambar_utama: null,
+    dibuat_pada: "2026-11-15T03:00:00Z",
+    tanggal_aktif: null,
+    tanggal_tutup: null,
+    tautan_draf: null,
+    penolakan: null,
+  },
+  {
+    id: "0193a7f2-2000-7000-8000-000000000004",
+    nomor: "KWL-2026-000441",
+    judul: "Batas usia CPNS dinaikkan menjadi 40 tahun",
+    status: "ditolak",
+    kategori: k("ketenagakerjaan"),
+    instansi: i("kemenpanrb"),
+    jumlah_dukungan: 0,
+    jumlah_pendukung_awal: 5,
+    dipertimbangkan_dpr: false,
+    gambar_utama: null,
+    dibuat_pada: "2026-10-28T03:00:00Z",
+    tanggal_aktif: null,
+    tanggal_tutup: null,
+    tautan_draf: null,
+    penolakan: {
+      alasan: ["duplikat"],
+      alasan_teks: ["Sama dengan petisi yang sudah ada"],
+      catatan: null,
+    },
+  },
+];
+
+/** Petisi yang didukung warga dummy (GET /me/supports). */
+export const dukunganSaya: S["ButirDukunganSayaDto"][] = [
+  "KWL-2026-000405",
+  "KWL-2026-000377",
+  "KWL-2026-000398",
+  "KWL-2026-000351",
+  "KWL-2026-000330",
+  "KWL-2026-000318",
+  "KWL-2026-000372",
+  "KWL-2026-000359",
+  "KWL-2026-000347",
+  "KWL-2026-000343",
+  "KWL-2026-000339",
+  "KWL-2026-000325",
+].map((nomor, n) => {
+  const p = cari(nomor);
+  return {
+    petisi_id: `0193a7f2-3000-7000-8000-${String(n).padStart(12, "0")}`,
+    petisi: p,
+    tanggal_dukungan: new Date(Date.parse("2026-11-20T03:00:00Z") - n * 5 * 86_400_000).toISOString(),
+    terima_kabar: n % 3 !== 0,
+  };
+});

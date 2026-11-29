@@ -1,4 +1,5 @@
 import { Footer } from "@/components/layout/Footer";
+import { FooterBersyarat } from "@/components/layout/FooterBersyarat";
 import { Nav } from "@/components/layout/Nav";
 import { getProfil } from "@/lib/auth";
 
@@ -9,7 +10,9 @@ export default async function PublikLayout({ children }: { children: React.React
     <>
       <Nav profil={profil} />
       <main id="isi">{children}</main>
-      <Footer />
+      <FooterBersyarat warga={profil?.peran === "warga"}>
+        <Footer />
+      </FooterBersyarat>
     </>
   );
 }

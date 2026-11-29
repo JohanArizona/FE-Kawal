@@ -10,7 +10,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - [x] SCR-G01: Hero merah dengan foto Istana (Nav on-brand otomatis di `/` untuk Guest), kotak cari besar dengan tombol kirim, chip Sedang ramai dari `topik_ramai`, pita berjalan "Baru dijawab" dari `/petitions/responded`, Sedang dikawal (1 kartu besar + 3 kecil, tanpa nomor), Cara kerja, ajakan Buat petisi. Kerangka memuat lewat Suspense, galat lewat komponen baru `GalatMuat`. Data mock publik di `src/mocks/data-publik.ts`, foto contoh di `public/contoh`.
 - [x] SCR-G02: Jelajah petisi di `/petisi`. Kotak cari (filter lain ikut terkirim), chip Kategori/Instansi/Status dan Urutkan sebagai menu tautan (semua di URL), "Menampilkan 1–12 dari N", grid 12 kartu, Pagination di desktop dan "Muat N petisi lagi" di seluler (diuji: 12 → 18). Keadaan memuat (kerangka), kosong ("Belum ada petisi yang cocok." + Hapus filter/Buat petisi), VALIDASI_GAGAL, dan galat server. Sekalian diperbaiki: kartu petisi meluber di 390 (`min-w-0`) dan OtpInput terlalu lebar di 390.
 - [x] MOD-09: `ModalSaring` generik di `src/components/petisi/ModalSaring.tsx` dengan props kontrak (`open`, `onClose`, `grup`, `nilai`, `onTerapkan`) plus opsional `grup[].semua`, `judul`, `deskripsi`. Chip radio per grup, Atur ulang dan Terapkan, bottom sheet di seluler. Dipasang di chip filter seluler G02 lewat `SaringSeluler` (diuji: pilih Pendidikan → URL `category=pendidikan`, 5 hasil).
-- [ ] SCR-W00
+- [x] SCR-W00: Beranda Warga di `/` saat masuk sebagai warga. Banner 3 slide (otomatis 4 detik, geser, panah, titik), web tiga kolom (menu, linimasa, ringkasan + lanjutkan draf + Sedang ramai + tautan kecil), seluler satu kolom dengan 3 angka dan pengingat draf. Chip filter di URL (`/?filter=`), kiriman per jenis (`petisi_baru`, `ambang_10000`, `tanggapan_terbit`, `perkembangan_didukung`), gulir tanpa akhir 10 per halaman dengan kursor + IntersectionObserver (diuji 10 → 19 + teks penutup), kosong per filter, galat dengan Coba lagi. Footer global disembunyikan di Beranda Warga. Bagikan membuka `ModalBagikan` (stub dengan props final, dilengkapi di MOD-08).
 - [ ] MOD-08
 - [ ] SCR-G03
 - [ ] SCR-G05
@@ -27,6 +27,9 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 
 Komponen milik FE 2 yang dipasang sebagai placeholder sementara (cari `TODO(FE 2)` di kode).
 
+- SCR-W00 `KirimanLinimasa`: tombol Dukung seharusnya `TombolDukung` (butuh `DetailPetisiDto`). Sementara menuju Detail Petisi. Status "Sudah didukung" sudah dibaca dari `dukungan_saya`.
+- SCR-W00 `KirimanLinimasa`: Tanya Asisten seharusnya `TombolAsisten varian="aksi"` (OVL-03). Sementara menuju `/petisi/[nomor]#asisten`.
+- SCR-W00 mock `GET /me/petitions` dan `GET /me/supports` sementara ada di `publik.ts` untuk ringkasan. Bila FE 2 menambahkannya di `warga.ts`, hapus dari `publik.ts` (rute publik dibaca lebih dulu).
 - SCR-G01 `AjakanBuat`: tombol Buat petisi untuk Guest seharusnya membuka `ModalAjakanMasuk` (MOD-01). Sementara menuju `/masuk?lanjut=/buat`.
 
 ## Catatan perbedaan sumber
@@ -39,6 +42,9 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-G01: chip "Sedang ramai" di Figma berisi kata kunci (Batas usia kerja, Halte bus), tetapi API hanya memberi kategori (`topik_ramai`). Mengikuti API: chip berisi nama kategori menuju `/petisi?category=`.
 - SCR-G01: `BerandaDto` tidak punya data pita "Baru dijawab". Diambil dari `GET /petitions/responded?per_page=6`.
 - SCR-G01: foto hero dari Figma berlisensi CC BY-SA 4.0, jadi kredit ditampilkan kecil di pojok hero.
+- SCR-W00: Figma menampilkan cuplikan isi petisi, "dibuat oleh Rani S.", tenggat tanggapan, dan kutipan tanggapan di kiriman. `ButirFeedWargaDto` hanya memuat `RingkasanPetisiDto` (tanpa isi, pembuat, tenggat, atau penjelasan tanggapan; BR-16 melarang identitas pembuat), jadi bagian itu tidak ditampilkan. Kalimat ambang memakai "paling lambat 30 hari sejak ambang tercapai".
+- SCR-W00: "Sisa 26 hari" pada draf dihitung dari `dibuat_pada` + 30 hari karena API tidak memberi tanggal kedaluwarsa draf.
+- SCR-W00: "Sedang ramai" di kolom kanan diambil dari `GET /petitions?status=aktif&sort=most_supported&per_page=3` karena `topik_ramai` hanya berisi kategori.
 - Dev server: HMR sisi server kadang tidak memperbarui komponen klien yang di-SSR sehingga muncul hydration mismatch. Restart `npm run dev` menyelesaikannya.
 - Halaman /dev/komponen di lebar 390 melebar 10px: penyebabnya OtpInput 6x56px, sudah diperbaiki di SCR-G02.
 - SCR-G02: kartu di Figma menulis "Dibuat {tanggal}", tetapi `RingkasanPetisiDto` hanya punya `tanggal_aktif` (waktu petisi aktif). Ditampilkan "Tayang {tanggal}" supaya sesuai data.

@@ -1,12 +1,69 @@
 import { detailPetisi, instansi, kategori, statistik } from "../data";
-import { berandaPublik as beranda, petisiDitanggapi, petisiPublik as petisi } from "../data-publik";
-import { galat, json, type Rute } from "../util";
+import {
+  berandaPublik as beranda,
+  dukunganSaya,
+  feedWarga,
+  petisiDitanggapi,
+  petisiPublik as petisi,
+  petisiSaya,
+} from "../data-publik";
+import { butuhMasuk, galat, json, type Rute } from "../util";
+
+/** Potong daftar memakai kursor angka (indeks awal) seperti API berkursor. */
+function halamanKursor<T>(daftar: T[], after: string | null, limit: string | null) {
+  const mulai = Math.max(0, Number(after ?? 0) || 0);
+  const per = Math.min(50, Math.max(1, Number(limit ?? 20) || 20));
+  const akhir = mulai + per;
+  return {
+    data: daftar.slice(mulai, akhir),
+    meta: { kursor_berikut: akhir < daftar.length ? String(akhir) : null },
+  };
+}
 
 /**
  * Mock endpoint publik (beranda, petisi, referensi). Pemilik: FE 1.
  * Tambahkan baris baru di array ini. Data dummy taruh di ../data.ts (atau file data sendiri) dengan tipe dari skema.
  */
 export const rutePublik: Rute[] = [
+  // Linimasa Beranda Warga (SCR-W00, FE 1).
+  [
+    "GET",
+    "/api/v1/me/feed",
+    (ctx) => {
+      const tolak = butuhMasuk(ctx, "warga");
+      if (tolak) return tolak;
+      const f = ctx.query.get("filter") ?? "newest";
+      if (!["newest", "near_10000", "newly_responded", "new_petitions"].includes(f))
+        return galat(422, "VALIDASI_GAGAL", "Filter linimasa tidak dikenal.");
+      const semua = feedWarga().filter(
+        (b) =>
+          f === "newest" ||
+          (f === "near_10000" &&
+            b.petisi.status === "aktif" &&
+            b.petisi.jumlah_dukungan >= 7000 &&
+            b.petisi.jumlah_dukungan < 10_000) ||
+          (f === "newly_responded" && b.jenis === "tanggapan_terbit") ||
+          (f === "new_petitions" && b.jenis === "petisi_baru"),
+      );
+      return json(halamanKursor(semua, ctx.query.get("after"), ctx.query.get("limit")));
+    },
+  ],
+  // Dipakai ringkasan W00. TODO(FE 2): bila FE 2 menambah mock yang sama di warga.ts, hapus dua baris ini.
+  [
+    "GET",
+    "/api/v1/me/petitions",
+    (ctx) =>
+      butuhMasuk(ctx, "warga") ??
+      json(halamanKursor(petisiSaya, ctx.query.get("after"), ctx.query.get("limit"))),
+  ],
+  [
+    "GET",
+    "/api/v1/me/supports",
+    (ctx) =>
+      butuhMasuk(ctx, "warga") ??
+      json(halamanKursor(dukunganSaya, ctx.query.get("after"), ctx.query.get("limit"))),
+  ],
+
   ["GET", "/api/livez", () => new Response("ok")],
   ["GET", "/api/readyz", () => json({ status: "siap" })],
 

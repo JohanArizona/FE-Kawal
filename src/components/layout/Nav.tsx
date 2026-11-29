@@ -17,7 +17,7 @@ type Tautan = { href: string; label: string };
 /**
  * Navigasi atas (komponen "Nav" di Figma).
  * - Guest: tautan publik, cari, Masuk, Daftar.
- * - Warga: tautan publik, cari, Buat petisi, lonceng notifikasi, menu akun (OVL-01).
+ * - Warga: tautan publik, cari, Buat petisi, lonceng notifikasi, menu akun (OVL-01). Seluler: lonceng + menu.
  * - Admin/Petugas: tautan panel staf dan menu akun (OVL-04, OVL-05).
  * - Seluler: tombol menu membuka laci (OVL-02).
  * - Keluar selalu lewat Modal Konfirmasi Keluar (MOD-03) sebelum memanggil logout.
@@ -48,8 +48,9 @@ const MENU_WARGA: Tautan[] = [
   { href: "/saya/pengaturan", label: "Pengaturan notifikasi" },
 ];
 
-/** Laci seluler warga: lonceng tidak tampil di seluler, jadi Notifikasi masuk laci. */
+/** Laci seluler warga. Lonceng tampil di bilah atas; Buat petisi pindah ke laci di seluler. */
 const LACI_WARGA: Tautan[] = [
+  { href: "/buat", label: "Buat petisi" },
   { href: "/saya/petisi", label: "Petisi saya" },
   { href: "/saya/dukungan", label: "Petisi yang saya dukung" },
   { href: "/saya/notifikasi", label: "Notifikasi" },
@@ -144,13 +145,14 @@ export function Nav({
 
           {peran === "warga" && (
             <>
-              <Button href="/buat" variant={merah ? "light" : "primary"}>
+              {/* Seluler (frame warga Revisi · Mobile): hanya lonceng dan menu; Buat petisi ada di laci. */}
+              <Button href="/buat" variant={merah ? "light" : "primary"} className="hidden lg:inline-flex">
                 Buat petisi
               </Button>
               <Link
                 href="/saya/notifikasi"
                 aria-label={`Notifikasi, ${profil!.notifikasi_belum_dibaca} belum dibaca`}
-                className="relative hidden size-10 items-center justify-center rounded-full hover:bg-subtle lg:inline-flex"
+                className="relative inline-flex size-10 items-center justify-center rounded-full hover:bg-subtle"
               >
                 <Bell className="size-5 stroke-[1.75]" aria-hidden />
                 {profil!.notifikasi_belum_dibaca > 0 && (

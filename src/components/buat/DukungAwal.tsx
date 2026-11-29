@@ -71,21 +71,21 @@ export function DukungAwal({ token, draf }: { token: string; draf: RingkasanDraf
   }
 
   return (
-    <article className="flex flex-col gap-6 rounded-lg bg-white p-10 max-sm:p-6">
+    <article className="flex flex-col gap-6 rounded-lg bg-white p-10 max-sm:rounded-none max-sm:bg-transparent max-sm:p-0">
       <p className="flex flex-wrap items-center gap-2 text-body-s text-fg-secondary">
         <StatusTag status={status} />
         Belum tayang · dukungan awal
       </p>
 
       <div className="flex flex-col gap-3">
-        <p className="text-label-s text-brand">Anda diajak menjadi pendukung awal</p>
-        <h1 className="text-h2 max-sm:text-h3">{draf.judul}</h1>
+        <p className="text-label-s text-brand max-sm:text-body-m">Anda diajak menjadi pendukung awal</p>
+        <h1 className="text-h2 max-sm:text-m-h1">{draf.judul}</h1>
         <p className="text-body-s text-fg-secondary">Kepada {draf.instansi.nama}</p>
       </div>
 
       <p className="line-clamp-4 text-body-m whitespace-pre-line text-fg">{draf.isi}</p>
 
-      <div className="flex flex-col gap-3 rounded-md bg-subtle p-4">
+      <div className="flex flex-col gap-3 rounded-md bg-subtle p-4 max-sm:bg-white">
         <p className="text-label-s text-fg">
           {jumlah} dari {draf.minimal} pendukung awal
         </p>

@@ -1,9 +1,18 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { KartuStaf } from "@/components/layout/KartuStaf";
+import { FormAktivasi } from "@/components/instansi/FormAktivasi";
+import { satu } from "@/lib/url";
 
-export const metadata = { title: "Aktivasi Akun" };
+export const metadata = { title: "Aktifkan akun petugas" };
 
-export default function Page() {
+/** SCR-P01 Aktivasi Akun Petugas dari tautan undangan email (/instansi/aktivasi?token=...). */
+export default async function Page({ searchParams }: PageProps<"/instansi/aktivasi">) {
+  const token = satu((await searchParams).token)?.trim() || null;
   return (
-    <Placeholder kode="SCR-P01" judul="Aktivasi Akun" pemilik="FE 1" catatan="POST /api/v1/staff/activate" />
+    <KartuStaf
+      judul="Aktifkan akun petugas"
+      deskripsi="Anda diundang Admin Kawal untuk menjawab petisi atas nama instansi. Buat kata sandi untuk mulai."
+    >
+      <FormAktivasi token={token} />
+    </KartuStaf>
   );
 }

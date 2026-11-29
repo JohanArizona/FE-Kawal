@@ -140,11 +140,18 @@ export function Textarea({
   id,
   maxLength,
   onChange,
+  penghitung,
   ...rest
-}: FieldShellProps & Omit<ComponentProps<"textarea">, "className">) {
+}: FieldShellProps &
+  Omit<ComponentProps<"textarea">, "className"> & {
+    /** Teks penghitung kustom, misalnya (n) => `${n} karakter · minimal 300`. Menggantikan "n / maks". */
+    penghitung?: (panjang: number) => ReactNode;
+  }) {
   const auto = useId();
   const fid = id ?? auto;
-  const [panjang, setPanjang] = useState(String(rest.value ?? rest.defaultValue ?? "").length);
+  const [panjangLokal, setPanjang] = useState(String(rest.value ?? rest.defaultValue ?? "").length);
+  // Untuk komponen terkendali, hitung langsung dari value supaya selalu sinkron.
+  const panjang = rest.value !== undefined ? String(rest.value).length : panjangLokal;
   return (
     <Shell id={fid} {...{ label, bantuan, error, labelTersembunyi, className }}>
       <div className={cn(kotak(error), "flex flex-col gap-2.5 px-3.5 py-3 focus-within:border-line-focus")}>
@@ -161,7 +168,11 @@ export function Textarea({
           }}
           {...rest}
         />
-        {maxLength ? (
+        {penghitung ? (
+          <span className="self-end text-body-s text-fg-tertiary" aria-live="polite">
+            {penghitung(panjang)}
+          </span>
+        ) : maxLength ? (
           <span className="text-body-s text-fg-tertiary" aria-live="polite">
             {panjang.toLocaleString("id-ID")} / {maxLength.toLocaleString("id-ID")}
           </span>

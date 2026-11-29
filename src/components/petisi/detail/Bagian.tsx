@@ -236,7 +236,8 @@ export function TanggapanResmi({ petisi }: { petisi: S["DetailPetisiDto"] }) {
   );
 }
 
-function KartuTanggapan({ t, redup }: { t: S["TanggapanDto"]; redup?: boolean }) {
+/** Satu kartu tanggapan (dipakai juga di Pratinjau Tanggapan P07). */
+export function KartuTanggapan({ t, redup }: { t: S["TanggapanDto"]; redup?: boolean }) {
   return (
     <article className={cn("rounded-md p-5", redup ? "bg-white" : "bg-subtle")}>
       <p className="flex flex-wrap items-center gap-2.5">

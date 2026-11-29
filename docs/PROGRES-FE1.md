@@ -12,7 +12,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - [x] MOD-09: `ModalSaring` generik di `src/components/petisi/ModalSaring.tsx` dengan props kontrak (`open`, `onClose`, `grup`, `nilai`, `onTerapkan`) plus opsional `grup[].semua`, `judul`, `deskripsi`. Chip radio per grup, Atur ulang dan Terapkan, bottom sheet di seluler. Dipasang di chip filter seluler G02 lewat `SaringSeluler` (diuji: pilih Pendidikan → URL `category=pendidikan`, 5 hasil).
 - [x] SCR-W00: Beranda Warga di `/` saat masuk sebagai warga. Banner 3 slide (otomatis 4 detik, geser, panah, titik), web tiga kolom (menu, linimasa, ringkasan + lanjutkan draf + Sedang ramai + tautan kecil), seluler satu kolom dengan 3 angka dan pengingat draf. Chip filter di URL (`/?filter=`), kiriman per jenis (`petisi_baru`, `ambang_10000`, `tanggapan_terbit`, `perkembangan_didukung`), gulir tanpa akhir 10 per halaman dengan kursor + IntersectionObserver (diuji 10 → 19 + teks penutup), kosong per filter, galat dengan Coba lagi. Footer global disembunyikan di Beranda Warga. Bagikan membuka `ModalBagikan` (stub dengan props final, dilengkapi di MOD-08).
 - [x] MOD-08: `ModalBagikan` (props kontrak `open`, `onClose`, `url`, `judul`) dengan kotak tautan + Salin, ubin WhatsApp, X, Facebook, Salin tautan (toast "Tautan petisi disalin"), bottom sheet di seluler. `TombolBagikan` memasang modal hanya saat dibuka. Contoh di `/dev/komponen` bersama ModalSaring. Modal kini memakai id judul unik (`useId`).
-- [ ] SCR-G03
+- [x] SCR-G03 (+W06, W06b, G07): satu rute `/petisi/[nomor]` untuk semua keadaan. Breadcrumb, status + Lewat Tenggat + Dipertimbangkan DPR, galeri dengan thumbnail, isi (`whitespace-pre-line`), kartu dukungan (10.000 merah, 100.000 navy, sisa waktu, sudah mendukung, ditutup, bagikan), sebaran per provinsi, linimasa peristiwa + tonggak 10.000, tanggapan resmi + lampiran + riwayat + blok DPR, kartu penolakan dan alasan (G07), karosel rekomendasi, `generateMetadata` dari `og`, `loading.tsx`, `notFound()`. Mock variasi di `src/mocks/data-detail.ts` (412 aktif, 405 sudah didukung warga, 377 ditanggapi, 366 lewat tenggat, 330 DPR, 290 ditutup, 587 ditolak).
 - [ ] SCR-G05
 - [ ] SCR-G06
 - [ ] SCR-P01
@@ -30,6 +30,7 @@ Komponen milik FE 2 yang dipasang sebagai placeholder sementara (cari `TODO(FE 2
 - SCR-W00 `KirimanLinimasa`: tombol Dukung seharusnya `TombolDukung` (butuh `DetailPetisiDto`). Sementara menuju Detail Petisi. Status "Sudah didukung" sudah dibaca dari `dukungan_saya`.
 - SCR-W00 `KirimanLinimasa`: Tanya Asisten seharusnya `TombolAsisten varian="aksi"` (OVL-03). Sementara menuju `/petisi/[nomor]#asisten`.
 - SCR-W00 mock `GET /me/petitions` dan `GET /me/supports` sementara ada di `publik.ts` untuk ringkasan. Bila FE 2 menambahkannya di `warga.ts`, hapus dari `publik.ts` (rute publik dibaca lebih dulu).
+- SCR-G03 `SementaraFE2.tsx`: `DukungSementara` → `TombolDukung` (Guest sementara ke `/masuk?lanjut=`, warga toast "sedang disiapkan"), `AsistenSementara` → `TombolAsisten`, `DiskusiSementara` → `Diskusi`. Posisi dan props sudah sesuai kontrak.
 - SCR-G01 `AjakanBuat`: tombol Buat petisi untuk Guest seharusnya membuka `ModalAjakanMasuk` (MOD-01). Sementara menuju `/masuk?lanjut=/buat`.
 
 ## Catatan perbedaan sumber
@@ -46,6 +47,10 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-W00: Figma menampilkan cuplikan isi petisi, "dibuat oleh Rani S.", tenggat tanggapan, dan kutipan tanggapan di kiriman. `ButirFeedWargaDto` hanya memuat `RingkasanPetisiDto` (tanpa isi, pembuat, tenggat, atau penjelasan tanggapan; BR-16 melarang identitas pembuat), jadi bagian itu tidak ditampilkan. Kalimat ambang memakai "paling lambat 30 hari sejak ambang tercapai".
 - SCR-W00: "Sisa 26 hari" pada draf dihitung dari `dibuat_pada` + 30 hari karena API tidak memberi tanggal kedaluwarsa draf.
 - SCR-W00: "Sedang ramai" di kolom kanan diambil dari `GET /petitions?status=aktif&sort=most_supported&per_page=3` karena `topik_ramai` hanya berisi kategori.
+- SCR-G03: Figma menulis "Dibuat oleh Rani S." dan "No. 2026-0412". `DetailPetisiDto` tidak memuat pembuat (BR-16), jadi baris pembuat tidak ditampilkan; nomor ditampilkan utuh (`No. KWL-2026-000412`) sesuai API.
+- SCR-G03: kode `peristiwa` di `/timeline` tidak didokumentasikan di OpenAPI. Label dipetakan dari status `ke` (draf, aktif, menunggu_tanggapan, ...) dengan cadangan kode yang dirapikan.
+- SCR-G03: dengan `loading.tsx`, `notFound()` merender halaman 404 yang benar tetapi kode HTTP tetap 200 karena halaman dialirkan (perilaku Next.js).
+- SCR-G03: rekomendasi diambil dari kategori sama, lalu instansi sama, lalu petisi terbaru bila kurang dari 4.
 - Dev server: HMR sisi server kadang tidak memperbarui komponen klien yang di-SSR sehingga muncul hydration mismatch. Restart `npm run dev` menyelesaikannya.
 - Halaman /dev/komponen di lebar 390 melebar 10px: penyebabnya OtpInput 6x56px, sudah diperbaiki di SCR-G02.
 - SCR-G02: kartu di Figma menulis "Dibuat {tanggal}", tetapi `RingkasanPetisiDto` hanya punya `tanggal_aktif` (waktu petisi aktif). Ditampilkan "Tayang {tanggal}" supaya sesuai data.

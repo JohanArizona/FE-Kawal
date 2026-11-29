@@ -1,4 +1,5 @@
-import { detailPetisi, instansi, kategori, statistik } from "../data";
+import { instansi, kategori, statistik } from "../data";
+import { detailPublik, linimasaPublik, petisiDitolak, sebaranPublik } from "../data-detail";
 import {
   berandaPublik as beranda,
   dukunganSaya,
@@ -120,15 +121,52 @@ export const rutePublik: Rute[] = [
 
   [
     "GET",
+    "/api/v1/petitions/rejected",
+    ({ query }) => {
+      const page = Math.max(1, Number(query.get("page") ?? 1));
+      const per = Math.min(50, Math.max(1, Number(query.get("per_page") ?? 12)));
+      const data = petisiDitolak.map((p) => ({
+        id: p.id,
+        nomor: p.nomor,
+        judul: p.judul,
+        tanggal_ditolak: p.tanggal_ditolak,
+        alasan: p.alasan,
+        alasan_teks: p.alasan_teks,
+        gambar_utama: p.gambar_utama,
+      }));
+      return json({
+        data: data.slice((page - 1) * per, page * per),
+        meta: { total: data.length, halaman: page, ukuran: per },
+      });
+    },
+  ],
+
+  [
+    "GET",
     "/api/v1/petitions/:number",
     ({ params, peran }) => {
-      const p = petisi.find((x) => x.nomor === params.number);
-      if (!p) return galat(404, "TIDAK_DITEMUKAN", "Petisi tidak ditemukan.");
-      const d = detailPetisi(p);
-      if (peran === "warga" && p.nomor === "KWL-2026-000377") {
-        d.dukungan_saya = { tanggal: "2026-10-12T03:14:00Z", terima_kabar: true };
-      }
+      const d = detailPublik(params.number, peran);
+      if (!d) return galat(404, "TIDAK_DITEMUKAN", "Petisi tidak ditemukan.");
       return json(d);
+    },
+  ],
+  [
+    "GET",
+    "/api/v1/petitions/:number/distribution",
+    ({ params }) => {
+      const d = detailPublik(params.number, null);
+      if (!d) return galat(404, "TIDAK_DITEMUKAN", "Petisi tidak ditemukan.");
+      if (d.status === "ditolak") return json({ data: [], total: 0 });
+      return json(sebaranPublik(d.jumlah_dukungan));
+    },
+  ],
+  [
+    "GET",
+    "/api/v1/petitions/:number/timeline",
+    ({ params }) => {
+      const d = detailPublik(params.number, null);
+      if (!d) return galat(404, "TIDAK_DITEMUKAN", "Petisi tidak ditemukan.");
+      return json(linimasaPublik(d));
     },
   ],
 ];

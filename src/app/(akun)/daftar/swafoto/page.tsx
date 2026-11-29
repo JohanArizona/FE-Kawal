@@ -1,14 +1,18 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { Suspense } from "react";
+import { FormSwafoto } from "@/components/akun/FormSwafoto";
+import { KerangkaForm } from "@/components/akun/Memuat";
+import { StepperDaftar } from "@/components/akun/StepperDaftar";
 
-export const metadata = { title: "Swafoto dan Verifikasi Wajah" };
+export const metadata = { title: "Verifikasi wajah" };
 
+/** SCR-W03 · Swafoto dan Verifikasi Wajah. */
 export default function Page() {
   return (
-    <Placeholder
-      kode="SCR-W03"
-      judul="Swafoto dan Verifikasi Wajah"
-      pemilik="FE 2"
-      catatan="POST /api/v1/auth/register/{id}/selfie"
-    />
+    <>
+      <StepperDaftar aktif={3} />
+      <Suspense fallback={<KerangkaForm baris={3} />}>
+        <FormSwafoto />
+      </Suspense>
+    </>
   );
 }

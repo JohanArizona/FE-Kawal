@@ -34,16 +34,12 @@ export default async function Page({ params }: PageProps<"/saya/petisi/[id]/pend
     : null;
 
   return (
-    <div className="bg-subtle">
-      <div className="kontainer flex justify-center py-14 max-sm:py-8">
-        <div className="w-full max-w-[592px]">
-          <PendukungAwal
-            petisi={petisi}
-            namaPembuat={profil?.nama ?? "Anda"}
-            sisaHari={sisaHari(ringkas?.data?.kedaluwarsa_pada)}
-          />
-        </div>
-      </div>
+    <div className="w-full max-w-[592px]">
+      <PendukungAwal
+        petisi={petisi}
+        namaPembuat={profil?.nama ?? "Anda"}
+        sisaHari={sisaHari(ringkas?.data?.kedaluwarsa_pada)}
+      />
     </div>
   );
 }

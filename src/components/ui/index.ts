@@ -24,3 +24,4 @@ export { Tabs } from "./Tabs";
 export { Tabel } from "./Tabel";
 export type { KolomTabel, BarisTabel } from "./Tabel";
 export { Upload } from "./Upload";
+export { GalatMuat } from "./GalatMuat";

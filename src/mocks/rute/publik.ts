@@ -1,4 +1,5 @@
-import { beranda, detailPetisi, instansi, kategori, petisi, statistik } from "../data";
+import { detailPetisi, instansi, kategori, statistik } from "../data";
+import { berandaPublik as beranda, petisiDitanggapi, petisiPublik as petisi } from "../data-publik";
 import { galat, json, type Rute } from "../util";
 
 /**
@@ -35,6 +36,24 @@ export const rutePublik: Rute[] = [
       if (sort === "most_supported") data = [...data].sort((a, b) => b.jumlah_dukungan - a.jumlah_dukungan);
       if (sort === "closing_soon")
         data = [...data].sort((a, b) => (a.tanggal_tutup ?? "").localeCompare(b.tanggal_tutup ?? ""));
+      return json({
+        data: data.slice((page - 1) * per, page * per),
+        meta: { total: data.length, halaman: page, ukuran: per },
+      });
+    },
+  ],
+
+  [
+    "GET",
+    "/api/v1/petitions/responded",
+    ({ query }) => {
+      const ag = query.get("agency");
+      const sikap = query.get("stance");
+      const page = Math.max(1, Number(query.get("page") ?? 1));
+      const per = Math.min(50, Math.max(1, Number(query.get("per_page") ?? 12)));
+      const data = petisiDitanggapi.filter(
+        (p) => (!ag || p.instansi.kode === ag) && (!sikap || p.sikap === sikap),
+      );
       return json({
         data: data.slice((page - 1) * per, page * per),
         meta: { total: data.length, halaman: page, ukuran: per },

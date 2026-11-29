@@ -67,7 +67,8 @@ export function Nav({
   // Laci tertutup sendiri saat pindah halaman karena hanya terbuka untuk path tempat ia dibuka.
   const laci = laciDi === path;
   const setLaci = (buka: boolean) => setLaciDi(buka ? path : null);
-  const merah = theme === "on-brand";
+  // Beranda Guest memakai Nav merah di atas hero (frame Web / Beranda · Revisi).
+  const merah = theme === "on-brand" || (path === "/" && !profil);
   const peran = profil?.peran ?? null;
   const tautan = peran === "admin" ? ADMIN : peran === "petugas" ? PETUGAS : PUBLIK;
   const staf = peran === "admin" || peran === "petugas";

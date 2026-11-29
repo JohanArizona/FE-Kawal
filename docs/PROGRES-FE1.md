@@ -7,7 +7,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 
 - [x] KOMPONEN (Skeleton, Upload, Tabs, Tabel): props sesuai kontrak PEMBAGIAN bagian 6, contoh di /dev/komponen. Tabel jadi daftar kartu di bawah 768px. Upload memvalidasi format, ukuran, dan jumlah sendiri; prop `galat` dari luar menimpa pesan lokal.
 - [x] MOD-03: Keluar di menu akun dan laci seluler membuka Modal Konfirmasi Keluar (web: modal dengan ikon, Batal dan Keluar sebaris; seluler: bottom sheet, Keluar di atas Batal). Tombol Keluar memuat, galat tampil sebagai toast lewat `pesanGalatUmum()` baru di `src/lib/api/errors.ts`. Menu akun OVL-01: Beranda saya, Petisi saya, Petisi yang saya dukung, Pengaturan notifikasi. Laci Guest: tombol "Daftar dengan KTP-el". Modal mendapat prop `ikonDesktopSaja`, judul modal di seluler kini `text-h2` sesuai frame.
-- [ ] SCR-G01
+- [x] SCR-G01: Hero merah dengan foto Istana (Nav on-brand otomatis di `/` untuk Guest), kotak cari besar dengan tombol kirim, chip Sedang ramai dari `topik_ramai`, pita berjalan "Baru dijawab" dari `/petitions/responded`, Sedang dikawal (1 kartu besar + 3 kecil, tanpa nomor), Cara kerja, ajakan Buat petisi. Kerangka memuat lewat Suspense, galat lewat komponen baru `GalatMuat`. Data mock publik di `src/mocks/data-publik.ts`, foto contoh di `public/contoh`.
 - [ ] SCR-G02
 - [ ] MOD-09
 - [ ] SCR-W00
@@ -27,6 +27,8 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 
 Komponen milik FE 2 yang dipasang sebagai placeholder sementara (cari `TODO(FE 2)` di kode).
 
+- SCR-G01 `AjakanBuat`: tombol Buat petisi untuk Guest seharusnya membuka `ModalAjakanMasuk` (MOD-01). Sementara menuju `/masuk?lanjut=/buat`.
+
 ## Catatan perbedaan sumber
 
 Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: OpenAPI > Figma > laporan).
@@ -34,4 +36,8 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - Nav di Figma (tinggi 72, badge peran Admin, nama staf di samping avatar) berbeda dari Nav sekarang (64/80). Disesuaikan di MOD-03.
 - MOD-03: teks deskripsi berbeda antara frame web ("Untuk masuk kembali, Anda perlu memasukkan kode yang kami kirim ke email.") dan seluler ("Anda perlu masuk lagi dengan email dan kode OTP untuk mendukung atau membuat petisi."). Dipakai teks web di semua ukuran supaya satu sumber.
 - MOD-03: frame OVL-01/OVL-02 tidak punya node id di brief, isi menu mengikuti teks brief.
+- SCR-G01: chip "Sedang ramai" di Figma berisi kata kunci (Batas usia kerja, Halte bus), tetapi API hanya memberi kategori (`topik_ramai`). Mengikuti API: chip berisi nama kategori menuju `/petisi?category=`.
+- SCR-G01: `BerandaDto` tidak punya data pita "Baru dijawab". Diambil dari `GET /petitions/responded?per_page=6`.
+- SCR-G01: foto hero dari Figma berlisensi CC BY-SA 4.0, jadi kredit ditampilkan kecil di pojok hero.
+- Dev server: HMR sisi server kadang tidak memperbarui komponen klien yang di-SSR sehingga muncul hydration mismatch. Restart `npm run dev` menyelesaikannya.
 - Halaman /dev/komponen di lebar 390 melebar 10px (lebar halaman 400). Perlu dicek sumbernya di MOD-03 atau sesudahnya.

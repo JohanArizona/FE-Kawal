@@ -1,3 +1,4 @@
+import type { components } from "@/lib/api/schema";
 import { instansi, kategori, statistik } from "../data";
 import { detailPublik, linimasaPublik, petisiDitolak, sebaranPublik } from "../data-detail";
 import {
@@ -9,6 +10,8 @@ import {
   petisiSaya,
 } from "../data-publik";
 import { butuhMasuk, galat, json, type Rute } from "../util";
+
+type S = components["schemas"];
 
 /** Potong daftar memakai kursor angka (indeks awal) seperti API berkursor. */
 function halamanKursor<T>(daftar: T[], after: string | null, limit: string | null) {
@@ -70,6 +73,37 @@ export const rutePublik: Rute[] = [
 
   ["GET", "/api/v1/categories", () => json({ data: kategori })],
   ["GET", "/api/v1/agencies", () => json({ data: instansi })],
+  // SCR-I03 Rapor instansi. Angka mengikuti contoh Figma, ditambah instansi tanpa kewajiban.
+  [
+    "GET",
+    "/api/v1/agencies/report",
+    () => {
+      const r = (
+        kode: string,
+        wajib: number,
+        tepat: number,
+        lewat: number,
+        jalan: number,
+        telat: number | null,
+      ) => ({
+        instansi: instansi.find((x) => x.kode === kode)!,
+        wajib_dijawab: wajib,
+        tepat_waktu: tepat,
+        lewat_tenggat: lewat,
+        masih_berjalan: jalan,
+        rata_hari_terlambat: telat,
+      });
+      const data: S["RaporInstansiDto"][] = [
+        r("kemenkes", 8, 7, 0, 1, null),
+        r("klh", 5, 5, 0, 0, null),
+        r("kemenhub", 4, 3, 1, 0, 2.5),
+        r("kemnaker", 3, 1, 1, 1, 9),
+        r("kemendikdasmen", 2, 0, 2, 0, 4.4),
+        r("kemenpanrb", 0, 0, 0, 0, null),
+      ];
+      return json({ data } satisfies S["DaftarRaporInstansiDto"]);
+    },
+  ],
   ["GET", "/api/v1/stats", () => json(statistik)],
   ["GET", "/api/v1/home", () => json(beranda)],
 

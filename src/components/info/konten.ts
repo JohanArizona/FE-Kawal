@@ -72,20 +72,8 @@ export const HALAMAN_INFO: HalamanInfo[] = [
     kode: "SCR-I03",
     judul: "Rapor instansi",
     subjudul: "Kepatuhan instansi dalam menjawab petisi yang mencapai 10.000 dukungan.",
+    // Angka per instansi diambil dari GET /api/v1/agencies/report (lihat RaporInstansi.tsx).
     bagian: [
-      {
-        judul: "Kementerian Kesehatan",
-        isi: "8 petisi wajib dijawab. 7 dijawab tepat waktu, 1 masih berjalan.",
-      },
-      { judul: "Kementerian Lingkungan Hidup", isi: "5 petisi wajib dijawab. 5 dijawab tepat waktu." },
-      {
-        judul: "Kementerian Perhubungan",
-        isi: "4 petisi wajib dijawab. 3 dijawab tepat waktu, 1 lewat tenggat.",
-      },
-      {
-        judul: "Kementerian Agama",
-        isi: "3 petisi wajib dijawab. 2 dijawab tepat waktu, 1 lewat tenggat 9 hari.",
-      },
       {
         judul: "Cara membaca rapor",
         isi: "Tepat waktu berarti tanggapan terbit sebelum tenggat. Lewat tenggat ditandai merah di halaman petisi sampai tanggapan terbit.",

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { cariInfo, HALAMAN_INFO } from "@/components/info/konten";
+import { KerangkaRapor, RaporInstansi } from "@/components/info/RaporInstansi";
 import { cn } from "@/lib/cn";
 
 /** SCR-I01 sampai SCR-I10. Satu rute dinamis dan satu layout untuk semua halaman info. */
@@ -51,6 +53,11 @@ export default async function InfoPage({ params }: PageProps<"/info/[slug]">) {
       <div className="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16">
         <aside className="order-2 border-t border-line pt-8 lg:order-1 lg:border-0 lg:pt-0">{daftar}</aside>
         <article className="order-1 lg:order-2">
+          {h.slug === "rapor-instansi" && (
+            <Suspense fallback={<KerangkaRapor />}>
+              <RaporInstansi />
+            </Suspense>
+          )}
           {h.bagian.map((b) => (
             <section key={b.judul} className="border-b border-line py-5 first:pt-0 lg:py-6 lg:first:pt-0">
               <h2 className="text-h3 max-sm:text-h4">{b.judul}</h2>

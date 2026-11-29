@@ -1,14 +1,17 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { KartuStaf } from "@/components/layout/KartuStaf";
+import { FormStafSementara } from "@/components/instansi/FormStafSementara";
 
-export const metadata = { title: "Atur Ulang Kata Sandi" };
+export const metadata = { title: "Atur ulang kata sandi" };
 
+/** Lupa sandi Petugas. Tampilan sama dengan /admin/lupa-sandi; form dari FE 2 (FormLupaSandi dasar="/instansi"). */
 export default function Page() {
   return (
-    <Placeholder
-      kode="SCR-A09"
-      judul="Atur Ulang Kata Sandi"
-      pemilik="FE 1"
-      catatan="Tampilan sama dengan /admin/lupa-sandi. Pakai komponen yang dibuat FE 2."
-    />
+    <KartuStaf
+      judul="Atur ulang kata sandi"
+      deskripsi="Masukkan email akun petugas. Kami kirim tautan untuk membuat kata sandi baru."
+    >
+      {/* TODO(FE 2): <FormLupaSandi dasar="/instansi" /> */}
+      <FormStafSementara komponen="FormLupaSandi" />
+    </KartuStaf>
   );
 }

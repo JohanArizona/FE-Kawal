@@ -1,9 +1,17 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { KartuStaf } from "@/components/layout/KartuStaf";
+import { FormStafSementara } from "@/components/instansi/FormStafSementara";
 
-export const metadata = { title: "Masuk Petugas" };
+export const metadata = { title: "Masuk sebagai petugas" };
 
+/** SCR-P02 Masuk Petugas. Form dari FE 2 (FormMasukStaf dasar="/instansi"). */
 export default function Page() {
   return (
-    <Placeholder kode="SCR-P02" judul="Masuk Petugas" pemilik="FE 1" catatan="POST /api/v1/staff/login" />
+    <KartuStaf
+      judul="Masuk sebagai petugas"
+      deskripsi="Gunakan akun yang diaktifkan dari email undangan Admin."
+    >
+      {/* TODO(FE 2): <FormMasukStaf dasar="/instansi" /> */}
+      <FormStafSementara komponen="FormMasukStaf" />
+    </KartuStaf>
   );
 }

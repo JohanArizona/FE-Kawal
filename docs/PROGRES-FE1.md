@@ -16,7 +16,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - [x] SCR-G05: Petisi ditanggapi di `/ditanggapi`. Filter Instansi dan Sikap di URL (chip menu di desktop, MOD-09 di seluler), baris bergambar dengan sikap + "Ditanggapi {tanggal}", instansi, "Baca tanggapan lengkap" ke `#tanggapan`, seluruh baris bisa diklik, Pagination, kerangka, kosong (dengan/ tanpa filter), galat. Komponen baris bersama `BarisDaftar` dipakai juga di G06.
 - [x] SCR-G06: Petisi ditolak di `/ditolak`. Info "Petisi ditolak tidak dapat didukung", baris bergambar dengan tag Ditolak + tanggal, judul, alasan, "Lihat detail penolakan" (ke `#alasan` di G07), seluruh baris menuju Detail, tanpa tombol Dukung, Pagination, kerangka, kosong, galat. Mock `GET /petitions/rejected`.
 - [x] SCR-P01: Aktivasi di `/instansi/aktivasi?token=`. Layout auth Petugas kini latar merah + foto + kartu putih (`KartuStaf`) dan catatan akses khusus. Sandi baru + ulangi, indikator kekuatan 4 bilah, validasi klien (min. 12, huruf + angka, harus sama), keadaan berhasil (ke Masuk), TOKEN_TIDAK_SAH/tanpa token (minta undangan ulang), VALIDASI_GAGAL ke isian, galat lain toast. Mock: token `kedaluwarsa`/`dipakai` ditolak.
-- [ ] SCR-P02
+- [x] SCR-P02 (+P03, lupa sandi): halaman `/instansi/masuk`, `/instansi/otp`, `/instansi/lupa-sandi` memakai kartu dan judul sesuai Figma. Form dipasang sebagai placeholder karena `FormMasukStaf`, `FormOtpStaf`, `FormLupaSandi` milik FE 2. Di mode mock ada tautan ke Pilih peran supaya panel Petugas tetap bisa dicoba.
 - [ ] SCR-P04
 - [ ] SCR-P05
 - [ ] SCR-P06
@@ -31,6 +31,7 @@ Komponen milik FE 2 yang dipasang sebagai placeholder sementara (cari `TODO(FE 2
 - SCR-W00 `KirimanLinimasa`: Tanya Asisten seharusnya `TombolAsisten varian="aksi"` (OVL-03). Sementara menuju `/petisi/[nomor]#asisten`.
 - SCR-W00 mock `GET /me/petitions` dan `GET /me/supports` sementara ada di `publik.ts` untuk ringkasan. Bila FE 2 menambahkannya di `warga.ts`, hapus dari `publik.ts` (rute publik dibaca lebih dulu).
 - SCR-G03 `SementaraFE2.tsx`: `DukungSementara` → `TombolDukung` (Guest sementara ke `/masuk?lanjut=`, warga toast "sedang disiapkan"), `AsistenSementara` → `TombolAsisten`, `DiskusiSementara` → `Diskusi`. Posisi dan props sudah sesuai kontrak.
+- SCR-P02/P03 `FormStafSementara`: ganti dengan `<FormMasukStaf dasar="/instansi" />`, `<FormOtpStaf dasar="/instansi" />`, `<FormLupaSandi dasar="/instansi" />` dari `src/components/staf/`.
 - SCR-G01 `AjakanBuat`: tombol Buat petisi untuk Guest seharusnya membuka `ModalAjakanMasuk` (MOD-01). Sementara menuju `/masuk?lanjut=/buat`.
 
 ## Catatan perbedaan sumber

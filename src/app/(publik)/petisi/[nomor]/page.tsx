@@ -13,7 +13,8 @@ import {
 import { Galeri } from "@/components/petisi/detail/Galeri";
 import { Karosel } from "@/components/petisi/detail/Karosel";
 import { KartuDukungan } from "@/components/petisi/detail/KartuDukungan";
-import { AsistenSementara, DiskusiSementara } from "@/components/petisi/detail/SementaraFE2";
+import { Diskusi } from "@/components/petisi/diskusi/Diskusi";
+import { TombolAsisten } from "@/components/asisten/TombolAsisten";
 import { GalatMuat, StatusTag } from "@/components/ui";
 import { ApiError, unwrap } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
@@ -190,10 +191,10 @@ export default async function Page({ params }: PageProps<"/petisi/[nomor]">) {
               </Bagian>
             )}
 
-            <Bagian id="diskusi" judul="Diskusi warga">
-              {/* TODO(FE 2): ganti dengan <Diskusi nomor={d.nomor} status={d.status} profil={profil} /> */}
-              <DiskusiSementara nomor={d.nomor} status={d.status} profil={profil} />
-            </Bagian>
+            {/* Diskusi (FE 2) merender section, judul, dan id="diskusi" sendiri. */}
+            <div className="border-t border-line pt-8">
+              <Diskusi nomor={d.nomor} status={d.status} profil={profil} />
+            </div>
           </article>
         </div>
       </div>
@@ -202,8 +203,12 @@ export default async function Page({ params }: PageProps<"/petisi/[nomor]">) {
         <Rekomendasi nomor={d.nomor} kategori={d.kategori.kode} instansi={d.instansi.kode} />
       </Suspense>
 
-      {/* TODO(FE 2): ganti dengan <TombolAsisten petisi={{ id, nomor, judul, contoh_pertanyaan }} /> */}
-      {!ditolak && <AsistenSementara petisi={d} />}
+      {!ditolak && (
+        <TombolAsisten
+          petisi={{ nomor: d.nomor, judul: d.judul, contoh_pertanyaan: d.contoh_pertanyaan }}
+          varian="tombol"
+        />
+      )}
     </div>
   );
 }

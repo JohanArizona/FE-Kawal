@@ -1,10 +1,9 @@
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui";
+import { TombolBuatPetisi } from "./TombolBuatPetisi";
 
 /**
  * Ajakan "Punya keresahan? Jadikan petisi." di Beranda Guest.
- * TODO(FE 2): Untuk Guest, "Buat petisi" seharusnya membuka ModalAjakanMasuk (MOD-01) buatan FE 2.
- * Sementara diarahkan ke /masuk?lanjut=/buat sesuai brief SCR-G01.
+ * Untuk Guest, "Buat petisi" membuka ModalAjakanMasuk (MOD-01) buatan FE 2.
  */
 export function AjakanBuat({ masuk }: { masuk: boolean }) {
   return (
@@ -17,9 +16,7 @@ export function AjakanBuat({ masuk }: { masuk: boolean }) {
           Lima menit untuk menulis. Kami kawal sampai instansi menjawab.
         </p>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          <Button href={masuk ? "/buat" : "/masuk?lanjut=/buat"} size="l" iconRight={<ArrowRight />}>
-            Buat petisi
-          </Button>
+          <TombolBuatPetisi masuk={masuk} />
           <Button href="/info/aturan" size="l" variant="outline">
             Baca aturan petisi
           </Button>

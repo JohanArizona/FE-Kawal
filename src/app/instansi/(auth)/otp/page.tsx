@@ -1,14 +1,20 @@
-import { KartuStaf } from "@/components/layout/KartuStaf";
-import { FormStafSementara } from "@/components/instansi/FormStafSementara";
+import { Suspense } from "react";
+import { KerangkaForm } from "@/components/akun/Memuat";
+import { lanjutAman } from "@/components/akun/sesi";
+import { KartuPolos } from "@/components/layout/KartuStaf";
+import { FormOtpStaf } from "@/components/staf/FormOtpStaf";
 
 export const metadata = { title: "Verifikasi dua langkah" };
 
-/** SCR-P03 Verifikasi OTP Petugas. Form dari FE 2 (FormOtpStaf dasar="/instansi"). */
-export default function Page() {
+/** SCR-P03 Verifikasi OTP Petugas. Form bersama staf dari FE 2 dengan dasar /instansi. */
+export default async function Page({ searchParams }: PageProps<"/instansi/otp">) {
+  const { lanjut } = await searchParams;
+  const aman = lanjutAman(typeof lanjut === "string" ? lanjut : undefined);
   return (
-    <KartuStaf judul="Verifikasi dua langkah" deskripsi="Masukkan 6 digit kode yang dikirim ke email Anda.">
-      {/* TODO(FE 2): <FormOtpStaf dasar="/instansi" /> */}
-      <FormStafSementara komponen="FormOtpStaf" />
-    </KartuStaf>
+    <KartuPolos>
+      <Suspense fallback={<KerangkaForm baris={1} />}>
+        <FormOtpStaf dasar="/instansi" lanjut={aman?.startsWith("/instansi") ? aman : undefined} />
+      </Suspense>
+    </KartuPolos>
   );
 }

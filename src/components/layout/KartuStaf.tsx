@@ -30,3 +30,15 @@ export function KartuStaf({
     </div>
   );
 }
+
+/**
+ * Kartu putih polos untuk form staf buatan FE 2 (FormMasukStaf, FormOtpStaf, FormLupaSandi)
+ * yang sudah merender logo, lencana, dan judulnya sendiri.
+ */
+export function KartuPolos({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex w-full max-w-[400px] flex-col gap-6 rounded-lg bg-white p-6 shadow-float sm:p-8">
+      {children}
+    </div>
+  );
+}

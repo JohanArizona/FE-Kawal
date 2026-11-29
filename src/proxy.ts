@@ -14,6 +14,7 @@ const PUBLIK_STAF = [
   "/instansi/masuk",
   "/instansi/otp",
   "/instansi/lupa-sandi",
+  "/instansi/atur-sandi",
   "/instansi/aktivasi",
 ];
 

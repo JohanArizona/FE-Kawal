@@ -5,7 +5,8 @@ import { cn } from "@/lib/cn";
 import { formatAngka, formatTanggal, formatTanggalPanjang } from "@/lib/format";
 import { Button, Card } from "@/components/ui";
 import { BagikanIkon } from "./BagikanIkon";
-import { DukungSementara } from "./SementaraFE2";
+import { TombolDukung } from "@/components/petisi/TombolDukung";
+import { TombolBuatPetisi } from "@/components/beranda/TombolBuatPetisi";
 
 type Detail = components["schemas"]["DetailPetisiDto"];
 type Profil = components["schemas"]["ProfilDto"];
@@ -30,7 +31,7 @@ export function KartuDukungan({
   profil: Profil | null;
   url: string;
 }) {
-  if (d.status === "ditolak" && d.penolakan) return <KartuPenolakan petisi={d} url={url} />;
+  if (d.status === "ditolak" && d.penolakan) return <KartuPenolakan petisi={d} url={url} masuk={!!profil} />;
 
   const terbuka = menerimaDukungan(d);
   const sisa = d.sisa_hari ?? null;
@@ -75,7 +76,7 @@ export function KartuDukungan({
           Anda sudah mendukung petisi ini pada {formatTanggal(d.dukungan_saya.tanggal)}.
         </p>
       ) : terbuka ? (
-        <DukungSementara petisi={d} profil={profil} block />
+        <TombolDukung petisi={d} profil={profil} block />
       ) : (
         <p className="flex items-start gap-2.5 rounded-md bg-subtle p-4 text-body-s text-fg-secondary [&_svg]:mt-0.5 [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:stroke-[1.75]">
           <Clock aria-hidden />
@@ -130,7 +131,7 @@ function Kemajuan({
 }
 
 /** Kartu kanan untuk petisi ditolak (G07): tanpa tombol dukung, dengan petisi serupa. */
-function KartuPenolakan({ petisi: d, url }: { petisi: Detail; url: string }) {
+function KartuPenolakan({ petisi: d, url, masuk }: { petisi: Detail; url: string; masuk: boolean }) {
   const p = d.penolakan!;
   const serupa = p.petisi_serupa;
   return (
@@ -169,9 +170,9 @@ function KartuPenolakan({ petisi: d, url }: { petisi: Detail; url: string }) {
         >
           Lihat petisi serupa
         </Button>
-        <Button href="/buat" size="l" variant="outline" block>
+        <TombolBuatPetisi masuk={masuk} variant="outline" block ikon={false}>
           Buat petisi baru
-        </Button>
+        </TombolBuatPetisi>
       </div>
       <BagikanIkon url={url} judul={d.judul} />
     </Card>

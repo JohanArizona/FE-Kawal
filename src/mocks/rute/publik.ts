@@ -3,11 +3,9 @@ import { instansi, kategori, statistik } from "../data";
 import { detailPublik, linimasaPublik, petisiDitolak, sebaranPublik } from "../data-detail";
 import {
   berandaPublik as beranda,
-  dukunganSaya,
   feedWarga,
   petisiDitanggapi,
   petisiPublik as petisi,
-  petisiSaya,
 } from "../data-publik";
 import { butuhMasuk, galat, json, type Rute } from "../util";
 
@@ -52,22 +50,6 @@ export const rutePublik: Rute[] = [
       return json(halamanKursor(semua, ctx.query.get("after"), ctx.query.get("limit")));
     },
   ],
-  // Dipakai ringkasan W00. TODO(FE 2): bila FE 2 menambah mock yang sama di warga.ts, hapus dua baris ini.
-  [
-    "GET",
-    "/api/v1/me/petitions",
-    (ctx) =>
-      butuhMasuk(ctx, "warga") ??
-      json(halamanKursor(petisiSaya, ctx.query.get("after"), ctx.query.get("limit"))),
-  ],
-  [
-    "GET",
-    "/api/v1/me/supports",
-    (ctx) =>
-      butuhMasuk(ctx, "warga") ??
-      json(halamanKursor(dukunganSaya, ctx.query.get("after"), ctx.query.get("limit"))),
-  ],
-
   ["GET", "/api/livez", () => new Response("ok")],
   ["GET", "/api/readyz", () => json({ status: "siap" })],
 

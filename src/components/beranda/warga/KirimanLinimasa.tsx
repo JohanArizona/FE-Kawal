@@ -1,20 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Landmark,
-  PenLine,
-  Sparkles,
-  ThumbsUp,
-  Users,
-  Building2,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Landmark, PenLine, ThumbsUp, Users, Building2 } from "lucide-react";
 import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/cn";
 import { formatAngka, formatTanggal, sisaHari, targetDukungan, waktuRelatif } from "@/lib/format";
 import { Progress, Skeleton, StatusTag } from "@/components/ui";
 import { TombolBagikan } from "@/components/petisi/TombolBagikan";
+import { TombolAsisten } from "@/components/asisten/TombolAsisten";
 
 type Butir = components["schemas"]["ButirFeedWargaDto"];
 
@@ -136,8 +128,8 @@ export function KirimanLinimasa({ butir }: { butir: Butir }) {
             <span className="hidden sm:inline">Sudah didukung</span>
           </span>
         ) : p.status === "aktif" ? (
-          // TODO(FE 2): ganti dengan <TombolDukung petisi profil /> dari src/components/petisi/TombolDukung.tsx.
-          // TombolDukung butuh DetailPetisiDto; sementara menuju Detail Petisi tempat warga mendukung.
+          // TombolDukung (FE 2) berupa tombol besar untuk Detail Petisi dan butuh DetailPetisiDto,
+          // jadi di baris aksi linimasa "Dukung" menuju Detail Petisi tempat TombolDukung dipasang.
           <Aksi href={href} ikon={<ThumbsUp />}>
             Dukung
           </Aksi>
@@ -149,11 +141,8 @@ export function KirimanLinimasa({ butir }: { butir: Butir }) {
         )}
         <TombolBagikan nomor={p.nomor} judul={p.judul} className={kelasAksi} />
         {!tanggapan && (
-          // TODO(FE 2): ganti dengan <TombolAsisten petisi varian="aksi" /> (OVL-03). Sementara menuju panel asisten di Detail Petisi.
-          <Aksi href={`${href}#asisten`} ikon={<Sparkles />}>
-            <span className="sm:hidden">Asisten</span>
-            <span className="hidden sm:inline">Tanya Asisten</span>
-          </Aksi>
+          // OVL-03: ButirFeedWargaDto tidak memuat contoh pertanyaan, panel asisten memakai contoh bawaannya.
+          <TombolAsisten petisi={{ nomor: p.nomor, judul: p.judul, contoh_pertanyaan: [] }} varian="aksi" />
         )}
       </div>
     </article>

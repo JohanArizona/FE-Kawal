@@ -1,14 +1,21 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { Button } from "@/components/ui";
+import { muatSemuaPetugas } from "@/components/staf/muatPetugas";
+import { IsiAdmin, KepalaHalaman } from "@/components/staf/PanelAdmin";
+import { TabelPetugas } from "@/components/staf/TabelPetugas";
 
-export const metadata = { title: "Kelola Akun Petugas" };
+export const metadata = { title: "Akun Petugas" };
 
-export default function Page() {
+/** SCR-A07 · Kelola Akun Petugas. */
+export default async function Page() {
+  const petugas = await muatSemuaPetugas();
   return (
-    <Placeholder
-      kode="SCR-A07"
-      judul="Kelola Akun Petugas"
-      pemilik="FE 2"
-      catatan="GET /api/v1/admin/officers"
-    />
+    <IsiAdmin>
+      <KepalaHalaman
+        judul="Akun petugas"
+        deskripsi="Petugas menjawab petisi atas nama instansinya. Undangan aktivasi berlaku 72 jam."
+        aksi={<Button href="/admin/petugas/baru">Tambah petugas</Button>}
+      />
+      <TabelPetugas awal={petugas} />
+    </IsiAdmin>
   );
 }

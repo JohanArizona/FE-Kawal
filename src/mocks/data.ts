@@ -31,6 +31,7 @@ const i = (kode: string) => instansi.find((x) => x.kode === kode)!;
 
 export const petisi: S["RingkasanPetisiDto"][] = [
   {
+    id: "0193a7f2-1000-7000-8000-000000000412",
     nomor: "KWL-2026-000412",
     judul: "Hapus syarat batas usia pada lowongan kerja",
     status: "aktif",
@@ -43,6 +44,7 @@ export const petisi: S["RingkasanPetisiDto"][] = [
     tanggal_tutup: "2027-02-12T16:59:59Z",
   },
   {
+    id: "0193a7f2-1000-7000-8000-000000000398",
     nomor: "KWL-2026-000398",
     judul: "Perbanyak rute bus listrik di kota penyangga Jakarta",
     status: "menunggu_tanggapan",
@@ -55,6 +57,7 @@ export const petisi: S["RingkasanPetisiDto"][] = [
     tanggal_tutup: "2027-01-02T16:59:59Z",
   },
   {
+    id: "0193a7f2-1000-7000-8000-000000000377",
     nomor: "KWL-2026-000377",
     judul: "Gratiskan pemeriksaan kesehatan jiwa di puskesmas",
     status: "ditanggapi",
@@ -67,6 +70,7 @@ export const petisi: S["RingkasanPetisiDto"][] = [
     tanggal_tutup: "2026-11-20T16:59:59Z",
   },
   {
+    id: "0193a7f2-1000-7000-8000-000000000351",
     nomor: "KWL-2026-000351",
     judul: "Larang pembakaran sampah terbuka di permukiman",
     status: "aktif",
@@ -79,6 +83,7 @@ export const petisi: S["RingkasanPetisiDto"][] = [
     tanggal_tutup: "2027-03-01T16:59:59Z",
   },
   {
+    id: "0193a7f2-1000-7000-8000-000000000330",
     nomor: "KWL-2026-000330",
     judul: "Tambah kuota guru PPPK untuk sekolah di daerah 3T",
     status: "dijadwalkan_dpr",
@@ -91,6 +96,7 @@ export const petisi: S["RingkasanPetisiDto"][] = [
     tanggal_tutup: "2026-09-10T16:59:59Z",
   },
   {
+    id: "0193a7f2-1000-7000-8000-000000000318",
     nomor: "KWL-2026-000318",
     judul: "Satu aplikasi untuk semua layanan kependudukan",
     status: "aktif",
@@ -103,6 +109,7 @@ export const petisi: S["RingkasanPetisiDto"][] = [
     tanggal_tutup: "2027-02-25T16:59:59Z",
   },
   {
+    id: "0193a7f2-1000-7000-8000-000000000290",
     nomor: "KWL-2026-000290",
     judul: "Wajibkan trotoar ramah difabel di setiap proyek jalan baru",
     status: "ditutup",

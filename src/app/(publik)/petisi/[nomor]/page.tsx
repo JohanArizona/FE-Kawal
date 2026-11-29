@@ -20,7 +20,6 @@ import { ApiError, unwrap } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
 import { getProfil } from "@/lib/auth";
 import { formatTanggal } from "@/lib/format";
-import { idPetisi } from "@/lib/petisi";
 
 const SITUS = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kawal.site";
 
@@ -206,7 +205,7 @@ export default async function Page({ params }: PageProps<"/petisi/[nomor]">) {
 
       {!ditolak && (
         <TombolAsisten
-          petisi={{ id: idPetisi(d), nomor: d.nomor, judul: d.judul, contoh_pertanyaan: d.contoh_pertanyaan }}
+          petisi={{ id: d.id, nomor: d.nomor, judul: d.judul, contoh_pertanyaan: d.contoh_pertanyaan }}
           varian="tombol"
         />
       )}

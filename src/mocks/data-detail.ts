@@ -94,6 +94,7 @@ export function detailPublik(nomor: string, peran: string | null): S["DetailPeti
   const tolak = petisiDitolak.find((p) => p.nomor === nomor);
   const r: S["RingkasanPetisiDto"] | undefined = tolak
     ? {
+        id: tolak.id,
         nomor: tolak.nomor,
         judul: tolak.judul,
         status: "ditolak",

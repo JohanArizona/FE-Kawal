@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { ArrowRight, CheckCircle2, Landmark, PenLine, ThumbsUp, Users, Building2 } from "lucide-react";
 import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/cn";
-import { idPetisi } from "@/lib/petisi";
 import { formatAngka, formatTanggal, sisaHari, targetDukungan, waktuRelatif } from "@/lib/format";
 import { Progress, Skeleton, StatusTag } from "@/components/ui";
 import { TombolBagikan } from "@/components/petisi/TombolBagikan";
@@ -144,7 +143,7 @@ export function KirimanLinimasa({ butir }: { butir: Butir }) {
         {!tanggapan && (
           // OVL-03: ButirFeedWargaDto tidak memuat contoh pertanyaan, panel asisten memakai contoh bawaannya.
           <TombolAsisten
-            petisi={{ id: idPetisi(p), nomor: p.nomor, judul: p.judul, contoh_pertanyaan: [] }}
+            petisi={{ id: p.id, nomor: p.nomor, judul: p.judul, contoh_pertanyaan: [] }}
             varian="aksi"
           />
         )}

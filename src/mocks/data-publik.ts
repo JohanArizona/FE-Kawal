@@ -30,6 +30,7 @@ const GAMBAR: Record<string, string> = {
 
 const tambahan: S["RingkasanPetisiDto"][] = [
   {
+    id: "0193a7f2-1000-7000-8000-000000000405",
     nomor: "KWL-2026-000405",
     judul: "Wajibkan halte berpeneduh di seluruh rute bus kota",
     status: "aktif",
@@ -42,6 +43,7 @@ const tambahan: S["RingkasanPetisiDto"][] = [
     tanggal_tutup: "2027-03-20T16:59:59Z",
   },
   {
+    id: "0193a7f2-1000-7000-8000-000000000399",
     nomor: "KWL-2026-000399",
     judul: "Perluas kuota KIP Kuliah untuk mahasiswa kampus swasta",
     status: "aktif",
@@ -147,6 +149,7 @@ const tambahan: S["RingkasanPetisiDto"][] = [
       ],
     ] as const
   ).map(([nomor, judul, status, kat, ins, jumlah, gambar, aktif]): S["RingkasanPetisiDto"] => ({
+    id: `0193a7f2-1000-7000-8000-000000${nomor}`,
     nomor: `KWL-2026-${nomor}`,
     judul,
     status,
@@ -279,6 +282,7 @@ export function feedWarga(): S["ButirFeedWargaDto"][] {
       jenis: "tanggapan_terbit",
       waktu: jamLalu(26),
       petisi: {
+        id: ditanggapi.id,
         nomor: ditanggapi.nomor,
         judul: ditanggapi.judul,
         status: ditanggapi.status,

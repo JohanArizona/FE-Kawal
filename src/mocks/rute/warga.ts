@@ -190,7 +190,9 @@ export const ruteWarga: Rute[] = [
         return galat(429, "BATAS_LAJU", "Terlalu banyak dukungan dalam satu menit. Coba lagi sebentar lagi.");
       laju.push(sekarang);
 
+      // Kontrak memakai UUID (DetailPetisiDto.id); nomor tetap diterima supaya data lama tidak rusak.
       const p =
+        petisi.find((x) => x.id === ctx.params.id) ??
         petisi.find((x) => x.nomor === ctx.params.id) ??
         (POLA_UUID.test(ctx.params.id) ? petisi[0] : undefined);
       if (!p) return galat(404, "TIDAK_DITEMUKAN", "Petisi tidak ditemukan.");

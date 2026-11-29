@@ -1682,6 +1682,11 @@ export interface components {
             dukungan_saya?: null | components["schemas"]["DukunganSayaRingkasDto"];
             /** @description Daftar tautan gambar petisi. */
             gambar: string[];
+            /**
+             * Format: uuid
+             * @description Id petisi (UUID v7), dipakai pada endpoint dukungan & Asisten Petisi.
+             */
+            id: string;
             /** @description Instansi tujuan. */
             instansi: components["schemas"]["InstansiDto"];
             /** @description Isi lengkap petisi. */
@@ -2782,6 +2787,11 @@ export interface components {
             dipertimbangkan_dpr: boolean;
             /** @description Tautan gambar utama (`/api/v1/files/{id}`), bila ada. */
             gambar_utama?: string | null;
+            /**
+             * Format: uuid
+             * @description Id petisi (UUID v7), dipakai pada endpoint dukungan & Asisten Petisi.
+             */
+            id: string;
             /** @description Instansi tujuan. */
             instansi: components["schemas"]["InstansiDto"];
             /** @description Judul petisi. */

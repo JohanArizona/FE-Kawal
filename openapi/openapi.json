@@ -7647,6 +7647,7 @@
         "type": "object",
         "description": "Detail petisi publik lengkap tanpa identitas pembuat (FR-15, FR-17, FR-18, BR-16).",
         "required": [
+          "id",
           "nomor",
           "judul",
           "isi",
@@ -7690,6 +7691,11 @@
               "type": "string"
             },
             "description": "Daftar tautan gambar petisi."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id petisi (UUID v7), dipakai pada endpoint dukungan & Asisten Petisi."
           },
           "instansi": {
             "$ref": "#/components/schemas/InstansiDto",
@@ -10076,6 +10082,7 @@
         "type": "object",
         "description": "Ringkasan petisi publik tanpa identitas pembuat (BR-16).",
         "required": [
+          "id",
           "nomor",
           "judul",
           "kategori",
@@ -10095,6 +10102,11 @@
               "null"
             ],
             "description": "Tautan gambar utama (`/api/v1/files/{id}`), bila ada."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id petisi (UUID v7), dipakai pada endpoint dukungan & Asisten Petisi."
           },
           "instansi": {
             "$ref": "#/components/schemas/InstansiDto",

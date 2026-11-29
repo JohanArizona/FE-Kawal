@@ -25,15 +25,6 @@ const TIDAK_MENERIMA = new Set([
   "selesai",
 ]);
 
-/**
- * Id petisi untuk POST /petitions/{id}/supports.
- * Catatan kontrak: DetailPetisiDto di openapi.json belum memuat `id` (UUID), padahal endpoint aksi memakai {id}.
- * Selama backend belum menambahkannya, nomor publik dipakai sebagai cadangan. Sudah dilaporkan ke tim BE.
- */
-function idPetisi(p: DetailPetisi) {
-  return (p as DetailPetisi & { id?: string }).id ?? p.nomor;
-}
-
 const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -105,7 +96,7 @@ export function TombolDukung({
         try {
           hasil = unwrap(
             await api.POST("/api/v1/petitions/{id}/supports", {
-              params: { path: { id: idPetisi(petisi) }, header: { "Idempotency-Key": key } },
+              params: { path: { id: petisi.id }, header: { "Idempotency-Key": key } },
               body: { terima_kabar: terimaKabar },
             }),
           );

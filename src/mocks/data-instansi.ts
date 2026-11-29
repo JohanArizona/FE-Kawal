@@ -183,9 +183,9 @@ function mulai(): PetisiPetugas[] {
   return [a, b, c, d, e, f, g];
 }
 
-const g = globalThis as unknown as { __kawalPetugas?: PetisiPetugas[] };
+const g = globalThis as unknown as { __kawalPetisiPetugas?: PetisiPetugas[] };
 /** Penyimpanan dalam memori (bertahan selama proses dev berjalan). */
-export const petisiPetugas: PetisiPetugas[] = (g.__kawalPetugas ??= mulai());
+export const petisiPetugas: PetisiPetugas[] = (g.__kawalPetisiPetugas ??= mulai());
 
 export function butirAntrean(p: PetisiPetugas): S["ButirAntreanInstansiDto"] {
   return {

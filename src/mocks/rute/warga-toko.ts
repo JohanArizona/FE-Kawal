@@ -43,7 +43,7 @@ function benih(): PetisiSayaMock[] {
       jumlah_pendukung_awal: 2,
       pendukung_awal_lain: 2,
       dipertimbangkan_dpr: false,
-      gambar_utama: null,
+      gambar_utama: "/contoh/bus.jpg",
       dibuat_pada: iso(-3),
       tanggal_aktif: null,
       tanggal_tutup: null,
@@ -64,7 +64,7 @@ function benih(): PetisiSayaMock[] {
       jumlah_pendukung_awal: 5,
       pendukung_awal_lain: 5,
       dipertimbangkan_dpr: false,
-      gambar_utama: null,
+      gambar_utama: "/contoh/kios.jpg",
       dibuat_pada: iso(-9),
       tanggal_aktif: null,
       tanggal_tutup: null,
@@ -85,7 +85,7 @@ function benih(): PetisiSayaMock[] {
       jumlah_pendukung_awal: 6,
       pendukung_awal_lain: 6,
       dipertimbangkan_dpr: false,
-      gambar_utama: null,
+      gambar_utama: "/gambar/hero-istana.jpg",
       dibuat_pada: iso(-40),
       tanggal_aktif: null,
       tanggal_tutup: null,
@@ -110,7 +110,7 @@ function benih(): PetisiSayaMock[] {
       jumlah_pendukung_awal: 5,
       pendukung_awal_lain: 5,
       dipertimbangkan_dpr: false,
-      gambar_utama: null,
+      gambar_utama: "/contoh/mahasiswa.jpg",
       dibuat_pada: iso(-100),
       tanggal_aktif: "2026-08-25T03:00:00Z",
       tanggal_tutup: "2027-02-25T16:59:59Z",
@@ -122,6 +122,14 @@ function benih(): PetisiSayaMock[] {
   ];
 }
 
+/** Foto contoh di public/ supaya daftar mock bergambar seperti frame W10/W11. */
+const FOTO_CONTOH = [
+  "/gambar/hero-istana.jpg",
+  "/contoh/sampah.jpg",
+  "/contoh/bus.jpg",
+  "/contoh/mahasiswa.jpg",
+];
+
 function benihDukungan(): S["ButirDukunganSayaDto"][] {
   const lalu = (hari: number) => new Date(Date.now() - hari * HARI).toISOString();
   return petisiPublik
@@ -129,7 +137,7 @@ function benihDukungan(): S["ButirDukunganSayaDto"][] {
     .slice(0, 6)
     .map((p, n) => ({
       petisi_id: `0193b000-0000-7000-8000-0000000003${String(n).padStart(2, "0")}`,
-      petisi: p,
+      petisi: { ...p, gambar_utama: p.gambar_utama ?? FOTO_CONTOH[n % FOTO_CONTOH.length] },
       tanggal_dukungan: lalu(5 + n * 9),
       terima_kabar: n % 3 !== 2,
     }));

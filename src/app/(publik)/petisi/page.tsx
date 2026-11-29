@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { DaftarHasil } from "@/components/petisi/cari/DaftarHasil";
 import { PilihFilter } from "@/components/petisi/cari/PilihFilter";
+import { SaringSeluler } from "@/components/petisi/cari/SaringSeluler";
 import { Button, EmptyState, GalatMuat, Pagination, SearchBox, Skeleton } from "@/components/ui";
 import { ApiError, unwrap } from "@/lib/api/errors";
 import { apiServer } from "@/lib/api/server";
@@ -88,30 +89,54 @@ export default async function Page({ searchParams }: PageProps<"/petisi">) {
             query={query}
             filter={
               <>
-                <PilihFilter
-                  label="Kategori"
-                  nilai={query.category}
-                  opsi={opsi("category", dariKode(kat))}
-                  semua="Semua kategori"
-                  hrefSemua={href({ category: null })}
+                <SaringSeluler
+                  className="lg:hidden"
+                  dasar="/petisi"
+                  pertahankan={{ q: query.q }}
+                  nilai={{
+                    category: query.category ?? "",
+                    agency: query.agency ?? "",
+                    status: query.status ?? "",
+                    sort: query.sort ?? "newest",
+                  }}
+                  grup={[
+                    { nama: "Kategori", kunci: "category", semua: "Semua", opsi: dariKode(kat) },
+                    { nama: "Instansi", kunci: "agency", semua: "Semua instansi", opsi: dariKode(ins) },
+                    {
+                      nama: "Status",
+                      kunci: "status",
+                      semua: "Semua",
+                      opsi: STATUS_PUBLIK.map((s) => ({ value: s, label: STATUS_PETISI[s] })),
+                    },
+                    { nama: "Urutkan", kunci: "sort", opsi: URUTAN },
+                  ]}
                 />
-                <PilihFilter
-                  label="Instansi"
-                  nilai={query.agency}
-                  opsi={opsi("agency", dariKode(ins))}
-                  semua="Semua instansi"
-                  hrefSemua={href({ agency: null })}
-                />
-                <PilihFilter
-                  label="Status"
-                  nilai={query.status}
-                  opsi={opsi(
-                    "status",
-                    STATUS_PUBLIK.map((s) => ({ value: s, label: STATUS_PETISI[s] })),
-                  )}
-                  semua="Semua status"
-                  hrefSemua={href({ status: null })}
-                />
+                <div className="hidden gap-2 lg:flex">
+                  <PilihFilter
+                    label="Kategori"
+                    nilai={query.category}
+                    opsi={opsi("category", dariKode(kat))}
+                    semua="Semua kategori"
+                    hrefSemua={href({ category: null })}
+                  />
+                  <PilihFilter
+                    label="Instansi"
+                    nilai={query.agency}
+                    opsi={opsi("agency", dariKode(ins))}
+                    semua="Semua instansi"
+                    hrefSemua={href({ agency: null })}
+                  />
+                  <PilihFilter
+                    label="Status"
+                    nilai={query.status}
+                    opsi={opsi(
+                      "status",
+                      STATUS_PUBLIK.map((s) => ({ value: s, label: STATUS_PETISI[s] })),
+                    )}
+                    semua="Semua status"
+                    hrefSemua={href({ status: null })}
+                  />
+                </div>
               </>
             }
             urutan={
@@ -245,10 +270,7 @@ function BarisFilter({
 }) {
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="-mx-6 flex [scrollbar-width:none] gap-2 overflow-x-auto px-6 pb-1 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
-        {filter}
-        <div className="lg:hidden">{urutan}</div>
-      </div>
+      {filter}
       <div className="flex items-center gap-4">
         <p className="text-body-s text-fg-secondary" aria-live="polite">
           {jumlah}

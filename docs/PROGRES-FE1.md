@@ -14,7 +14,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - [x] MOD-08: `ModalBagikan` (props kontrak `open`, `onClose`, `url`, `judul`) dengan kotak tautan + Salin, ubin WhatsApp, X, Facebook, Salin tautan (toast "Tautan petisi disalin"), bottom sheet di seluler. `TombolBagikan` memasang modal hanya saat dibuka. Contoh di `/dev/komponen` bersama ModalSaring. Modal kini memakai id judul unik (`useId`).
 - [x] SCR-G03 (+W06, W06b, G07): satu rute `/petisi/[nomor]` untuk semua keadaan. Breadcrumb, status + Lewat Tenggat + Dipertimbangkan DPR, galeri dengan thumbnail, isi (`whitespace-pre-line`), kartu dukungan (10.000 merah, 100.000 navy, sisa waktu, sudah mendukung, ditutup, bagikan), sebaran per provinsi, linimasa peristiwa + tonggak 10.000, tanggapan resmi + lampiran + riwayat + blok DPR, kartu penolakan dan alasan (G07), karosel rekomendasi, `generateMetadata` dari `og`, `loading.tsx`, `notFound()`. Mock variasi di `src/mocks/data-detail.ts` (412 aktif, 405 sudah didukung warga, 377 ditanggapi, 366 lewat tenggat, 330 DPR, 290 ditutup, 587 ditolak).
 - [x] SCR-G05: Petisi ditanggapi di `/ditanggapi`. Filter Instansi dan Sikap di URL (chip menu di desktop, MOD-09 di seluler), baris bergambar dengan sikap + "Ditanggapi {tanggal}", instansi, "Baca tanggapan lengkap" ke `#tanggapan`, seluruh baris bisa diklik, Pagination, kerangka, kosong (dengan/ tanpa filter), galat. Komponen baris bersama `BarisDaftar` dipakai juga di G06.
-- [ ] SCR-G06
+- [x] SCR-G06: Petisi ditolak di `/ditolak`. Info "Petisi ditolak tidak dapat didukung", baris bergambar dengan tag Ditolak + tanggal, judul, alasan, "Lihat detail penolakan" (ke `#alasan` di G07), seluruh baris menuju Detail, tanpa tombol Dukung, Pagination, kerangka, kosong, galat. Mock `GET /petitions/rejected`.
 - [ ] SCR-P01
 - [ ] SCR-P02
 - [ ] SCR-P04
@@ -52,6 +52,7 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-G03: dengan `loading.tsx`, `notFound()` merender halaman 404 yang benar tetapi kode HTTP tetap 200 karena halaman dialirkan (perilaku Next.js).
 - SCR-G03: rekomendasi diambil dari kategori sama, lalu instansi sama, lalu petisi terbaru bila kurang dari 4.
 - SCR-G05: Figma menampilkan kutipan tanggapan di tiap baris, tetapi `ButirPetisiDitanggapiDto` tidak memuat penjelasan tanggapan. Kutipan tidak ditampilkan; isi lengkap ada di Detail Petisi.
+- SCR-G06: tautan "Lihat petisi serupa" per baris tidak ditampilkan karena `ButirPetisiDitolakDto` tidak memuat petisi serupa (hanya ada di detail `penolakan.petisi_serupa`). Tautan itu tersedia di halaman G07.
 - Dev server: HMR sisi server kadang tidak memperbarui komponen klien yang di-SSR sehingga muncul hydration mismatch. Restart `npm run dev` menyelesaikannya.
 - Halaman /dev/komponen di lebar 390 melebar 10px: penyebabnya OtpInput 6x56px, sudah diperbaiki di SCR-G02.
 - SCR-G02: kartu di Figma menulis "Dibuat {tanggal}", tetapi `RingkasanPetisiDto` hanya punya `tanggal_aktif` (waktu petisi aktif). Ditampilkan "Tayang {tanggal}" supaya sesuai data.

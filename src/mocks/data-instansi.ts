@@ -138,9 +138,49 @@ function mulai(): PetisiPetugas[] {
     alasan: null,
     tautan_hasil: null,
     alat_kelengkapan: "Komisi IX",
-    catatan: "Petisi masuk agenda rapat dengar pendapat Komisi IX bersama Kementerian Ketenagakerjaan dan BPJS Ketenagakerjaan.",
+    catatan:
+      "Petisi masuk agenda rapat dengar pendapat Komisi IX bersama Kementerian Ketenagakerjaan dan BPJS Ketenagakerjaan.",
   };
-  return [a, b, c, d, e, f];
+  // Admin meminta tanggapan ulang: tanggapan lama digantikan, status kembali menunggu, tenggat baru 14 hari.
+  const g = buat(
+    7,
+    "Wajibkan kontrak kerja tertulis untuk pekerja rumah tangga",
+    "menunggu_tanggapan",
+    15_662,
+    {
+      ambangHariLalu: 38,
+    },
+  );
+  const lama = tanggapanTerbit(g, "dipertimbangkan", 9);
+  g.riwayat_tanggapan = [{ ...lama, status: "digantikan" }];
+  const diminta = hari(-4);
+  const tenggatUlang = `${new Date(Date.parse(diminta) + 14 * 86_400_000).toISOString().slice(0, 10)}T16:59:59Z`;
+  g.permintaan_ulang = {
+    alasan:
+      "Tanggapan belum menjawab tuntutan utama petisi tentang kewajiban kontrak tertulis dan belum menyebut tenggat pelaksanaan. Mohon jelaskan langkah konkret beserta jadwalnya.",
+    diminta_pada: diminta,
+    tenggat: tenggatUlang,
+  };
+  g.tenggat_tanggapan = tenggatUlang;
+  g.sisa_hari = Math.ceil((Date.parse(tenggatUlang) - Date.now()) / 86_400_000);
+  g.lewat_tenggat = false;
+  g.linimasa.push(
+    {
+      peristiwa: "tanggapan_terbit",
+      dari: "menunggu_tanggapan",
+      ke: "ditanggapi",
+      waktu: lama.terbit_pada!,
+      data: null,
+    },
+    {
+      peristiwa: "minta_tanggapan_ulang",
+      dari: "ditanggapi",
+      ke: "menunggu_tanggapan",
+      waktu: diminta,
+      data: null,
+    },
+  );
+  return [a, b, c, d, e, f, g];
 }
 
 const g = globalThis as unknown as { __kawalPetugas?: PetisiPetugas[] };

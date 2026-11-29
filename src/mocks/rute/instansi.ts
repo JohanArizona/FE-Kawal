@@ -167,6 +167,7 @@ export const ruteInstansi: Rute[] = [
       };
       p!.riwayat_tanggapan = [terbit, ...p!.riwayat_tanggapan];
       p!.draf_tanggapan = null;
+      p!.permintaan_ulang = null;
       if (p!.status === "menunggu_tanggapan") {
         p!.status = "ditanggapi";
         p!.linimasa.push({

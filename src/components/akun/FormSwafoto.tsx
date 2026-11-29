@@ -22,8 +22,18 @@ type Fase = "menyiapkan" | "aktif" | "mengirim" | "ditolak" | "tanpaKamera" | "g
 
 const TAHAP = [
   { label: "Berkedip", ringkas: "Berkedip", instruksi: "Kedipkan mata Anda", ikon: <Eye aria-hidden /> },
-  { label: "Menoleh ke kiri", ringkas: "Kiri", instruksi: "Menoleh ke kiri", ikon: <ArrowLeft aria-hidden /> },
-  { label: "Menoleh ke kanan", ringkas: "Kanan", instruksi: "Menoleh ke kanan", ikon: <ArrowRight aria-hidden /> },
+  {
+    label: "Menoleh ke kiri",
+    ringkas: "Kiri",
+    instruksi: "Menoleh ke kiri",
+    ikon: <ArrowLeft aria-hidden />,
+  },
+  {
+    label: "Menoleh ke kanan",
+    ringkas: "Kanan",
+    instruksi: "Menoleh ke kanan",
+    ikon: <ArrowRight aria-hidden />,
+  },
 ];
 
 const BATAS_WAKTU_MS = 45_000;
@@ -156,7 +166,10 @@ export function FormSwafoto() {
         if (!deskriptor) {
           // Ambil deskriptor saat wajah menghadap lurus, sebelum tantangan dimulai.
           if (Math.abs(arah) < 0.08) {
-            const d = await faceapi.detectSingleFace(v, opsiDeteksi(faceapi, 416)).withFaceLandmarks().withFaceDescriptor();
+            const d = await faceapi
+              .detectSingleFace(v, opsiDeteksi(faceapi, 416))
+              .withFaceLandmarks()
+              .withFaceDescriptor();
             if (d) deskriptor = Array.from(d.descriptor);
           }
           await tunggu(60);
@@ -212,7 +225,9 @@ export function FormSwafoto() {
           : null;
 
   const instruksi =
-    langkah < TAHAP.length && adaWajah ? TAHAP[langkah] : { instruksi: "Posisikan wajah di dalam bingkai", ikon: <ScanFace aria-hidden /> };
+    langkah < TAHAP.length && adaWajah
+      ? TAHAP[langkah]
+      : { instruksi: "Posisikan wajah di dalam bingkai", ikon: <ScanFace aria-hidden /> };
 
   return (
     <>
@@ -250,7 +265,9 @@ export function FormSwafoto() {
           {(fase === "menyiapkan" || fase === "mengirim") && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-inverse/70 text-label-s text-white">
               <Loader2 className="size-6 animate-spin stroke-[1.75]" aria-hidden />
-              <span aria-live="polite">{fase === "menyiapkan" ? "Menyiapkan kamera…" : "Mencocokkan wajah…"}</span>
+              <span aria-live="polite">
+                {fase === "menyiapkan" ? "Menyiapkan kamera…" : "Mencocokkan wajah…"}
+              </span>
             </div>
           )}
         </div>

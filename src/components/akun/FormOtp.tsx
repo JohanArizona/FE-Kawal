@@ -135,7 +135,9 @@ export function FormOtp({
       );
       setKode("");
       setSisaDetik(JEDA_KIRIM_ULANG);
-      toast(tujuan === "daftar" ? "Kode baru sudah dikirim." : "Jika email terdaftar, kode baru sudah dikirim.");
+      toast(
+        tujuan === "daftar" ? "Kode baru sudah dikirim." : "Jika email terdaftar, kode baru sudah dikirim.",
+      );
     } catch (err) {
       if (!(err instanceof ApiError)) return galatUmum(err);
       if (err.kode === "OTP_TERLALU_CEPAT") {

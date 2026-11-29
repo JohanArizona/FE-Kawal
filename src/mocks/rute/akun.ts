@@ -52,8 +52,7 @@ function ambilPendaftaran(id: string) {
   return p;
 }
 
-const tidakAda = () =>
-  galat(404, "TIDAK_DITEMUKAN", "Pendaftaran tidak ditemukan atau sudah kedaluwarsa.");
+const tidakAda = () => galat(404, "TIDAK_DITEMUKAN", "Pendaftaran tidak ditemukan atau sudah kedaluwarsa.");
 
 function jarak(a: number[], b: number[]) {
   return Math.sqrt(a.reduce((s, x, i) => s + (x - (b[i] ?? 0)) ** 2, 0));
@@ -78,7 +77,8 @@ export const ruteAkun: Rute[] = [
       const email = String(b.email ?? "");
       const isian: { isian: string; aturan: string; pesan: string }[] = [];
       if (!b.nama) isian.push({ isian: "nama", aturan: "wajib", pesan: "Nama wajib diisi." });
-      if (!b.tanggal_lahir) isian.push({ isian: "tanggal_lahir", aturan: "wajib", pesan: "Tanggal lahir wajib diisi." });
+      if (!b.tanggal_lahir)
+        isian.push({ isian: "tanggal_lahir", aturan: "wajib", pesan: "Tanggal lahir wajib diisi." });
       if (b.persetujuan !== true)
         isian.push({ isian: "persetujuan", aturan: "wajib", pesan: "Persetujuan wajib dicentang." });
       if (isian.length) return galat(422, "VALIDASI_GAGAL", "Isian tidak sah.", { isian });
@@ -89,9 +89,9 @@ export const ruteAkun: Rute[] = [
         return galat(422, "NIK_FORMAT_SALAH", "NIK harus 16 digit dengan kode wilayah yang dikenal.");
       if (nik.startsWith("1111"))
         return galat(422, "NIK_TIDAK_COCOK", "NIK tidak cocok dengan tanggal lahir atau jenis kelamin.");
-      if (nik.startsWith("9999"))
-        return galat(409, "NIK_TERDAFTAR", "NIK ini sudah terdaftar di Kawal.");
-      if (email.includes("terpakai")) return galat(409, "EMAIL_TERPAKAI", "Email ini sudah dipakai akun lain.");
+      if (nik.startsWith("9999")) return galat(409, "NIK_TERDAFTAR", "NIK ini sudah terdaftar di Kawal.");
+      if (email.includes("terpakai"))
+        return galat(409, "EMAIL_TERPAKAI", "Email ini sudah dipakai akun lain.");
 
       const id = crypto.randomUUID();
       const kedaluwarsa = Date.now() + 30 * MENIT;
@@ -110,7 +110,9 @@ export const ruteAkun: Rute[] = [
       const deskriptor = b.deskriptor_wajah as number[] | undefined;
       if (!Array.isArray(deskriptor) || deskriptor.length !== 128)
         return galat(422, "VALIDASI_GAGAL", "Deskriptor wajah harus 128 angka.", {
-          isian: [{ isian: "deskriptor_wajah", aturan: "panjang_128", pesan: "Wajah pada KTP-el tidak terbaca." }],
+          isian: [
+            { isian: "deskriptor_wajah", aturan: "panjang_128", pesan: "Wajah pada KTP-el tidak terbaca." },
+          ],
         });
       if (!lolos(p.email) && String(b.nik) !== p.nik)
         return galat(422, "OCR_TIDAK_COCOK", "NIK pada foto KTP-el tidak cocok dengan NIK yang Anda isi.");

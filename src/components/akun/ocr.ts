@@ -17,8 +17,25 @@ export async function bacaTeks(gambar: HTMLCanvasElement | HTMLImageElement | Bl
 
 /** Huruf yang sering tertukar dengan angka saat OCR membaca deretan NIK. */
 const MIRIP_ANGKA: Record<string, string> = {
-  O: "0", o: "0", D: "0", Q: "0", I: "1", l: "1", "|": "1", "!": "1", i: "1",
-  Z: "2", z: "2", S: "5", s: "5", B: "8", b: "6", G: "6", T: "7", "?": "7", g: "9",
+  O: "0",
+  o: "0",
+  D: "0",
+  Q: "0",
+  I: "1",
+  l: "1",
+  "|": "1",
+  "!": "1",
+  i: "1",
+  Z: "2",
+  z: "2",
+  S: "5",
+  s: "5",
+  B: "8",
+  b: "6",
+  G: "6",
+  T: "7",
+  "?": "7",
+  g: "9",
 };
 
 const keAngka = (s: string) =>

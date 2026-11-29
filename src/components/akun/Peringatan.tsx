@@ -20,7 +20,9 @@ export function Peringatan({
       role={nada === "galat" ? "alert" : "status"}
       className={cn(
         "flex items-start gap-2.5 rounded-md p-3.5 text-body-s [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
-        nada === "galat" ? "border border-brand-muted bg-brand-subtle text-brand-hover" : "bg-subtle text-fg-secondary",
+        nada === "galat"
+          ? "border border-brand-muted bg-brand-subtle text-brand-hover"
+          : "bg-subtle text-fg-secondary",
         className,
       )}
     >

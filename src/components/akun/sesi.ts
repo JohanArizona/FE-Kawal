@@ -64,7 +64,8 @@ export function hapusSesiMasuk() {
  * Menolak "//evil.com" dan "https://..." supaya tidak jadi celah open redirect.
  */
 export function lanjutAman(lanjut: string | null | undefined): string | undefined {
-  if (!lanjut || !lanjut.startsWith("/") || lanjut.startsWith("//") || lanjut.startsWith("/\\")) return undefined;
+  if (!lanjut || !lanjut.startsWith("/") || lanjut.startsWith("//") || lanjut.startsWith("/\\"))
+    return undefined;
   return lanjut;
 }
 

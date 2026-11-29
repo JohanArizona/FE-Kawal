@@ -148,7 +148,11 @@ export function FormKtp() {
         <div className="relative flex aspect-[380/240] w-full max-w-[380px] items-center justify-center overflow-hidden rounded-md border-2 border-dashed border-line-focus p-1.5">
           {foto ? (
             // eslint-disable-next-line @next/next/no-img-element -- pratinjau object URL lokal, tidak perlu next/image
-            <img src={foto} alt="Pratinjau foto KTP-el Anda" className="size-full rounded-sm object-contain" />
+            <img
+              src={foto}
+              alt="Pratinjau foto KTP-el Anda"
+              className="size-full rounded-sm object-contain"
+            />
           ) : (
             <Image
               src={ktpContoh}

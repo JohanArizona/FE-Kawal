@@ -1,5 +1,5 @@
 import type { components } from "@/lib/api/schema";
-import { instansi, kategori } from "../data";
+import { instansi, kategori, petisi as petisiPublik } from "../data";
 
 type S = components["schemas"];
 
@@ -122,13 +122,115 @@ function benih(): PetisiSayaMock[] {
   ];
 }
 
+function benihDukungan(): S["ButirDukunganSayaDto"][] {
+  const lalu = (hari: number) => new Date(Date.now() - hari * HARI).toISOString();
+  return petisiPublik
+    .filter((p) => p.nomor !== "KWL-2026-000318")
+    .slice(0, 6)
+    .map((p, n) => ({
+      petisi_id: `0193b000-0000-7000-8000-0000000003${String(n).padStart(2, "0")}`,
+      petisi: p,
+      tanggal_dukungan: lalu(5 + n * 9),
+      terima_kabar: n % 3 !== 2,
+    }));
+}
+
+function benihNotifikasi(): S["NotifikasiDto"][] {
+  const lalu = (menit: number) => new Date(Date.now() - menit * 60_000).toISOString();
+  const n = (
+    id: number,
+    jenis: string,
+    judul: string,
+    isi: string,
+    menit: number,
+    dibaca: boolean,
+    tautan: string | null,
+  ): S["NotifikasiDto"] => ({
+    id,
+    jenis,
+    judul,
+    isi,
+    dibuat_pada: lalu(menit),
+    dibaca,
+    tautan,
+    petisi_id: null,
+  });
+  return [
+    n(
+      9,
+      "balasan_komentar",
+      "Sari W. membalas komentar Anda",
+      "“Setuju. Di kota saya juga banyak lowongan admin yang dibatasi usia 25 tahun.” · Hapus syarat batas usia pada lowongan kerja",
+      30,
+      false,
+      "/petisi/KWL-2026-000412#diskusi",
+    ),
+    n(
+      8,
+      "hasil_pemeriksaan",
+      "Petisi Anda tayang",
+      "“Satu aplikasi untuk semua layanan kependudukan” disetujui Admin dan kini terbuka untuk dukungan publik.",
+      120,
+      false,
+      "/petisi/KWL-2026-000318",
+    ),
+    n(
+      7,
+      "tanggapan_terbit",
+      "Tanggapan resmi terbit",
+      "Kementerian Kesehatan menanggapi petisi “Gratiskan pemeriksaan kesehatan jiwa di puskesmas”.",
+      60 * 26,
+      false,
+      "/petisi/KWL-2026-000377",
+    ),
+    n(
+      6,
+      "pendukung_awal_lengkap",
+      "5 pendukung awal tercapai",
+      "“Perpanjang jam layanan puskesmas sampai malam” kini menunggu pemeriksaan Admin.",
+      60 * 24 * 3,
+      true,
+      "/saya/petisi?tab=menunggu",
+    ),
+    n(
+      5,
+      "ambang_10000",
+      "Petisi mencapai 10.000 dukungan",
+      "“Perbanyak rute bus listrik di kota penyangga Jakarta” wajib ditanggapi dalam 30 hari.",
+      60 * 24 * 5,
+      true,
+      "/petisi/KWL-2026-000398",
+    ),
+    n(
+      4,
+      "hasil_pemeriksaan",
+      "Petisi ditolak",
+      "“Turunkan harga tiket pesawat domestik” ditolak: tidak meminta tindakan yang jelas.",
+      60 * 24 * 28,
+      true,
+      "/saya/petisi?tab=ditolak",
+    ),
+  ];
+}
+
 const g = globalThis as typeof globalThis & {
+  __kawalNotifikasi?: S["NotifikasiDto"][];
+  __kawalPengaturan?: S["PengaturanNotifikasiDto"];
+  __kawalDukunganSaya?: S["ButirDukunganSayaDto"][];
   __kawalPetisiSaya?: PetisiSayaMock[];
   /** token draf -> sudah didukung awal oleh warga dummy */
   __kawalDukungAwal?: Set<string>;
 };
 
 export const petisiSaya = (g.__kawalPetisiSaya ??= benih());
+export const dukunganSaya = (g.__kawalDukunganSaya ??= benihDukungan());
+export const notifikasi = (g.__kawalNotifikasi ??= benihNotifikasi());
+export const pengaturan = (g.__kawalPengaturan ??= {
+  email_petisi_saya: true,
+  email_petisi_didukung: true,
+  email_ringkasan_mingguan: false,
+  email_balasan_komentar: true,
+});
 export const dukungAwalSaya = (g.__kawalDukungAwal ??= new Set());
 
 /** Bentuk publik PetisiSayaDto tanpa isian bantu mock. */

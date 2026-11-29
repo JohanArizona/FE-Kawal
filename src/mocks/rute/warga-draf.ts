@@ -1,5 +1,15 @@
 import { butuhMasuk, galat, json, type Rute } from "../util";
-import { dukungAwalSaya, keDto, petisiSaya } from "./warga-toko";
+import { dukungAwalSaya, dukunganSaya, keDto, notifikasi, pengaturan, petisiSaya } from "./warga-toko";
+
+/** Paginasi kursor sederhana: kursor = indeks berikutnya. */
+function halaman<T>(daftar: T[], query: URLSearchParams) {
+  const batas = Math.min(50, Math.max(1, Number(query.get("limit") ?? 20) || 20));
+  const mulai = Number(query.get("after") ?? 0) || 0;
+  return {
+    data: daftar.slice(mulai, mulai + batas),
+    kursor_berikut: mulai + batas < daftar.length ? String(mulai + batas) : null,
+  };
+}
 
 /**
  * Mock petisi buatan sendiri dan pendukung awal. Pemilik: FE 2. Digabung ke ruteWarga.
@@ -25,6 +35,79 @@ function cariToken(token: string) {
 }
 
 export const ruteDraf: Rute[] = [
+  // Dukungan saya
+  [
+    "GET",
+    "/api/v1/me/supports",
+    (ctx) => {
+      const belum = butuhMasuk(ctx, "warga");
+      if (belum) return belum;
+      const { data, kursor_berikut } = halaman(dukunganSaya, ctx.query);
+      return json({ data, meta: { kursor_berikut } });
+    },
+  ],
+  [
+    "PATCH",
+    "/api/v1/me/supports/:petition_id",
+    async (ctx) => {
+      const belum = butuhMasuk(ctx, "warga");
+      if (belum) return belum;
+      const d = dukunganSaya.find((x) => x.petisi_id === ctx.params.petition_id);
+      if (!d) return galat(404, "TIDAK_DITEMUKAN", "Anda belum pernah mendukung petisi ini.");
+      const b = await ctx.body();
+      if (typeof b.terima_kabar !== "boolean")
+        return galat(422, "VALIDASI_GAGAL", "terima_kabar wajib boolean.");
+      d.terima_kabar = b.terima_kabar;
+      return new Response(null, { status: 204 });
+    },
+  ],
+
+  // Notifikasi dan pengaturan
+  [
+    "GET",
+    "/api/v1/me/notifications",
+    (ctx) => {
+      const belum = butuhMasuk(ctx, "warga");
+      if (belum) return belum;
+      const daftar = ctx.query.get("unread") === "true" ? notifikasi.filter((n) => !n.dibaca) : notifikasi;
+      const { data, kursor_berikut } = halaman(daftar, ctx.query);
+      return json({
+        data,
+        meta: { kursor_berikut, belum_dibaca: notifikasi.filter((n) => !n.dibaca).length },
+      });
+    },
+  ],
+  [
+    "POST",
+    "/api/v1/me/notifications/read",
+    async (ctx) => {
+      const belum = butuhMasuk(ctx, "warga");
+      if (belum) return belum;
+      const b = await ctx.body();
+      if (b.semua === true) notifikasi.forEach((n) => (n.dibaca = true));
+      else if (typeof b.id === "number") {
+        const n = notifikasi.find((x) => x.id === b.id);
+        if (!n) return galat(404, "TIDAK_DITEMUKAN", "Notifikasi tidak ditemukan.");
+        n.dibaca = true;
+      } else return galat(422, "VALIDASI_GAGAL", "Kirim id atau semua=true.");
+      return new Response(null, { status: 204 });
+    },
+  ],
+  ["GET", "/api/v1/me/settings", (ctx) => butuhMasuk(ctx, "warga") ?? json(pengaturan)],
+  [
+    "PUT",
+    "/api/v1/me/settings",
+    async (ctx) => {
+      const belum = butuhMasuk(ctx, "warga");
+      if (belum) return belum;
+      const b = await ctx.body();
+      for (const k of Object.keys(pengaturan) as (keyof typeof pengaturan)[]) {
+        if (typeof b[k] === "boolean") pengaturan[k] = b[k] as boolean;
+      }
+      return json(pengaturan);
+    },
+  ],
+
   [
     "GET",
     "/api/v1/me/petitions",

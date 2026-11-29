@@ -1,5 +1,6 @@
 import { profil } from "../data";
 import { butuhMasuk, denganCookie, galat, hapusSesi, json, setSesi, type Peran, type Rute } from "../util";
+import { notifikasi } from "./warga-toko";
 
 /**
  * Mock autentikasi warga dan staf. Pemilik: FE 2.
@@ -65,7 +66,16 @@ function catatanOtp(email: string) {
 }
 
 export const ruteAkun: Rute[] = [
-  ["GET", "/api/v1/auth/me", (ctx) => butuhMasuk(ctx) ?? json(profil[ctx.peran!])],
+  [
+    "GET",
+    "/api/v1/auth/me",
+    (ctx) =>
+      butuhMasuk(ctx) ??
+      json({
+        ...profil[ctx.peran!],
+        notifikasi_belum_dibaca: ctx.peran === "warga" ? notifikasi.filter((n) => !n.dibaca).length : 0,
+      }),
+  ],
   ["POST", "/api/v1/auth/logout", () => denganCookie(new Response(null, { status: 204 }), hapusSesi)],
 
   [

@@ -23,9 +23,9 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - [x] SCR-P08: Form Tahap DPR di `/instansi/petisi/[id]/dpr`. Status ditanggapi + berlabel DPR: RadioCard Dijadwalkan (tanggal) / Tidak dibahas (alasan 10–1.000), tautan hasil nonaktif. Status dijadwalkan_dpr: catat tautan hasil `https://` setelah tanggal lewat (status jadi Selesai). Validasi klien, VALIDASI_GAGAL ke isian, TRANSISI_TIDAK_SAH, status lain menampilkan keadaan "belum bisa dicatat". Diuji: dijadwalkan → Dijadwalkan DPR, http ditolak, https → Selesai.
 - [x] SCR-I (I01–I10): satu layout `/info/[slug]` dengan judul, subjudul, bagian berjudul, dan daftar Informasi di samping (web) atau di bawah artikel (seluler). Isi disalin dari frame Figma ke `src/components/info/konten.ts`. Slug tak dikenal 404.
 
-## Integrasi dengan FE 2 (branch integrasi)
+## Integrasi dengan FE 2 (di `main`)
 
-Branch `integrasi` menggabungkan `rahma` dan `johan`. Semua placeholder `TODO(FE 2)` sudah diganti komponen asli:
+`main` menggabungkan `rahma` dan `johan` (dua merge commit). Semua placeholder `TODO(FE 2)` sudah diganti komponen asli:
 
 - SCR-G03: `TombolDukung` di kartu dukungan, `Diskusi` (merender section dan `id="diskusi"` sendiri, jadi tidak dibungkus `Bagian`), dan `TombolAsisten varian="tombol"`. `SementaraFE2.tsx` dihapus.
 - SCR-G01 dan G07: tombol Buat petisi untuk Guest membuka `ModalAjakanMasuk` lewat `TombolBuatPetisi`.
@@ -33,6 +33,9 @@ Branch `integrasi` menggabungkan `rahma` dan `johan`. Semua placeholder `TODO(FE
 - SCR-W00: mock sementara `GET /me/petitions` dan `/me/supports` di `publik.ts` dihapus; dilayani `warga-draf.ts` milik FE 2.
 - SCR-P02/P03: `FormMasukStaf`, `FormOtpStaf`, `FormLupaSandi` dengan `dasar="/instansi"` di dalam `KartuPolos`. `FormStafSementara` dihapus. Ditambah `/instansi/atur-sandi` (`FormSandiBaru`) untuk tautan lupa sandi, dan rute itu didaftarkan sebagai halaman publik di `src/proxy.ts`.
 - Komponen `Tabs` dan `Upload` sama-sama dibuat FE 1 dan FE 2 (konflik add/add). Dipakai versi FE 1; `Upload` kini menerima `accept` berupa string atau array dan prop `onTolak`, serta memakai petak 100px di seluler setelah ada berkas (frame W08), supaya `FormBuatPetisi` FE 2 tetap berjalan tanpa diubah.
+- Bug yang ditemukan saat integrasi dan sudah diperbaiki: kunci penyimpanan mock `globalThis.__kawalPetugas` dipakai FE 1 dan FE 2 sekaligus (petisi petugas menjadi 404), halaman `/saya/*` melebar 492px di seluler karena teks `sr-only` tanpa induk `relative`.
+- SCR-G03 kini menampilkan alat kelengkapan dan catatan DPR.
+- Catatan backend: `DetailPetisiDto` belum memuat `id` (UUID), sementara `POST /petitions/{id}/supports` memakainya. `TombolDukung` sementara mengirim nomor petisi; perlu dipastikan ke tim BE sebelum rilis.
 
 ## Catatan perbedaan sumber
 

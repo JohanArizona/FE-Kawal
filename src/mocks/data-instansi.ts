@@ -137,6 +137,8 @@ function mulai(): PetisiPetugas[] {
     diubah_pada: hari(-20),
     alasan: null,
     tautan_hasil: null,
+    alat_kelengkapan: "Komisi IX",
+    catatan: "Petisi masuk agenda rapat dengar pendapat Komisi IX bersama Kementerian Ketenagakerjaan dan BPJS Ketenagakerjaan.",
   };
   return [a, b, c, d, e, f];
 }

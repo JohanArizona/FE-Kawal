@@ -57,7 +57,7 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-P01: Nama dan Instansi terkunci diambil dari `GET /api/v1/staff/activate?token=` (`InfoUndanganDto`) di Server Component sebelum form tampil. Token kosong atau TOKEN_TIDAK_SAH langsung menampilkan pesan minta undangan ulang.
 - SCR-P04: API tidak punya status "dipertimbangkan DPR" untuk filter. Tab DPR menggabungkan `status=ditanggapi` berlabel `dipertimbangkan_dpr` dan `status=dijadwalkan_dpr` (tanpa kursor lanjutan). Jumlah tab dihitung dari halaman pertama (maks 20/50).
 - SCR-P05: brief menyebut "alasan minta ulang" (Admin minta revisi), tetapi `DetailPetisiPetugasDto` tidak memuat data itu. Bagian tersebut tidak ditampilkan. Baris "Pembuat" di Figma juga tidak ada di DTO.
-- SCR-P08: Figma memuat "Alat kelengkapan DPR" dan "Catatan", tetapi `CatatDprDto` hanya punya `keputusan`, `tanggal`, `alasan`. Kedua isian itu tidak ditampilkan; tautan hasil dicatat lewat endpoint terpisah `POST .../dpr/result`.
+- SCR-P08: isian Alat kelengkapan DPR (wajib bila dijadwalkan, 2 sampai 120 karakter) dan Catatan (opsional) mengikuti `CatatDprDto` baru. Penghitung catatan di Figma tertulis 3.000, tetapi kontrak membatasi 1.000 karakter, jadi dipakai 1.000. Form hasil menampilkan alat kelengkapan dan catatan yang tersimpan.
 - SCR-I03 Rapor instansi: angka per instansi disalin statis dari Figma karena belum ada endpoint rapor di OpenAPI.
 - Dev server: HMR sisi server kadang tidak memperbarui komponen klien yang di-SSR sehingga muncul hydration mismatch. Restart `npm run dev` menyelesaikannya.
 - Halaman /dev/komponen di lebar 390 melebar 10px: penyebabnya OtpInput 6x56px, sudah diperbaiki di SCR-G02.

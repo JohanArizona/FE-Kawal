@@ -43,7 +43,13 @@ export default async function Page({ params }: PageProps<"/instansi/petisi/[id]/
         </p>
       </header>
       {mode ? (
-        <FormDpr id={d.id} mode={mode} tanggalPembahasan={d.pembahasan_dpr?.tanggal_pembahasan} />
+        <FormDpr
+          id={d.id}
+          mode={mode}
+          tanggalPembahasan={d.pembahasan_dpr?.tanggal_pembahasan}
+          alatKelengkapan={d.pembahasan_dpr?.alat_kelengkapan}
+          catatanDpr={d.pembahasan_dpr?.catatan}
+        />
       ) : (
         <div className="rounded-lg bg-white">
           <EmptyState

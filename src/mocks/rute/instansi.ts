@@ -245,6 +245,14 @@ export const ruteInstansi: Rute[] = [
       const b = await ctx.body();
       const keputusan = String(b.keputusan ?? "");
       const sekarang = new Date().toISOString();
+      const alat = typeof b.alat_kelengkapan === "string" ? b.alat_kelengkapan.trim() : "";
+      const catatan = typeof b.catatan === "string" ? b.catatan.trim() : "";
+      const isian: { isian: string; pesan: string }[] = [];
+      if ((keputusan === "dijadwalkan" || alat) && (alat.length < 2 || alat.length > 120))
+        isian.push({ isian: "alat_kelengkapan", pesan: "Isi alat kelengkapan DPR, 2 sampai 120 karakter." });
+      if (catatan.length > 1000) isian.push({ isian: "catatan", pesan: "Catatan maksimal 1.000 karakter." });
+      if (isian.length) return galat(422, "VALIDASI_GAGAL", "Data tidak valid.", { isian });
+      const tambahan = { alat_kelengkapan: alat || null, catatan: catatan || null };
       if (keputusan === "dijadwalkan") {
         const tanggal = String(b.tanggal ?? "");
         if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal))
@@ -257,6 +265,7 @@ export const ruteInstansi: Rute[] = [
           diubah_pada: sekarang,
           alasan: null,
           tautan_hasil: null,
+          ...tambahan,
         };
         p!.status = "dijadwalkan_dpr";
       } else if (keputusan === "tidak_dibahas") {
@@ -271,6 +280,7 @@ export const ruteInstansi: Rute[] = [
           diubah_pada: sekarang,
           alasan,
           tautan_hasil: null,
+          ...tambahan,
         };
         p!.status = "tidak_dibahas";
       } else {

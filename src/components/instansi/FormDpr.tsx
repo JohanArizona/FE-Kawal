@@ -24,16 +24,22 @@ export function FormDpr({
   id,
   mode,
   tanggalPembahasan,
+  alatKelengkapan,
+  catatanDpr,
 }: {
   id: string;
   mode: "keputusan" | "hasil";
   tanggalPembahasan?: string | null;
+  alatKelengkapan?: string | null;
+  catatanDpr?: string | null;
 }) {
   const router = useRouter();
   const toast = useToast();
   const [keputusan, setKeputusan] = useState<Keputusan>("dijadwalkan");
   const [tanggal, setTanggal] = useState("");
   const [alasan, setAlasan] = useState("");
+  const [alat, setAlat] = useState("");
+  const [catatan, setCatatan] = useState("");
   const [tautan, setTautan] = useState("");
   const [galat, setGalat] = useState<Record<string, string>>({});
   const [transisi, setTransisi] = useState(false);
@@ -47,6 +53,13 @@ export function FormDpr({
     if (mode === "keputusan" && keputusan === "tidak_dibahas") {
       const n = alasan.trim().length;
       if (n < 10 || n > 1000) g.alasan = "Alasan 10 sampai 1.000 karakter.";
+    }
+    if (mode === "keputusan") {
+      const n = alat.trim().length;
+      // Wajib bila dijadwalkan; bila tidak dibahas boleh kosong, tetapi kalau diisi tetap 2–120 karakter.
+      if ((keputusan === "dijadwalkan" || n > 0) && (n < 2 || n > 120))
+        g.alat_kelengkapan = "Isi alat kelengkapan DPR, 2 sampai 120 karakter.";
+      if (catatan.trim().length > 1000) g.catatan = "Catatan maksimal 1.000 karakter.";
     }
     if (mode === "hasil" && !/^https:\/\/\S+\.\S+/.test(tautan.trim()))
       g.tautan = "Tautan harus diawali https://.";
@@ -64,10 +77,13 @@ export function FormDpr({
         unwrap(
           await api.POST("/api/v1/agency/petitions/{id}/dpr", {
             params: { path: { id } },
-            body:
-              keputusan === "dijadwalkan"
-                ? { keputusan, tanggal, alasan: null }
-                : { keputusan, tanggal: null, alasan: alasan.trim() },
+            body: {
+              keputusan,
+              tanggal: keputusan === "dijadwalkan" ? tanggal : null,
+              alasan: keputusan === "tidak_dibahas" ? alasan.trim() : null,
+              alat_kelengkapan: alat.trim() || null,
+              catatan: catatan.trim() || null,
+            },
           }),
         );
         toast("Tahap DPR tercatat.");
@@ -127,18 +143,30 @@ export function FormDpr({
                 />
               </div>
             </fieldset>
-            {keputusan === "dijadwalkan" ? (
+            <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+              {keputusan === "dijadwalkan" && (
+                <Input
+                  label="Tanggal pembahasan"
+                  name="tanggal"
+                  type="date"
+                  value={tanggal}
+                  onChange={(e) => setTanggal(e.target.value)}
+                  error={galat.tanggal}
+                  bantuan="Sesuai jadwal resmi DPR (WIB)."
+                />
+              )}
               <Input
-                label="Tanggal pembahasan"
-                name="tanggal"
-                type="date"
-                value={tanggal}
-                onChange={(e) => setTanggal(e.target.value)}
-                error={galat.tanggal}
-                bantuan="Tanggal sesuai jadwal resmi DPR (WIB)."
-                className="sm:max-w-[320px]"
+                label={keputusan === "dijadwalkan" ? "Alat kelengkapan DPR" : "Alat kelengkapan DPR (opsional)"}
+                name="alat_kelengkapan"
+                placeholder="Misalnya Komisi IX"
+                maxLength={120}
+                value={alat}
+                onChange={(e) => setAlat(e.target.value)}
+                error={galat.alat_kelengkapan}
+                bantuan="Komisi atau badan DPR yang membahas."
               />
-            ) : (
+            </div>
+            {keputusan === "tidak_dibahas" && (
               <Textarea
                 label="Alasan tidak dibahas"
                 name="alasan"
@@ -150,6 +178,16 @@ export function FormDpr({
                 bantuan="Ditampilkan di linimasa petisi. 10 sampai 1.000 karakter."
               />
             )}
+            <Textarea
+              label="Catatan (opsional)"
+              name="catatan"
+              rows={4}
+              maxLength={1000}
+              value={catatan}
+              onChange={(e) => setCatatan(e.target.value)}
+              error={galat.catatan}
+              bantuan="Ditampilkan di linimasa petisi."
+            />
             <Input
               label="Tautan hasil pembahasan"
               name="tautan"
@@ -161,10 +199,16 @@ export function FormDpr({
         ) : (
           <>
             {tanggalPembahasan && (
-              <p className="flex items-start gap-2.5 rounded-md bg-subtle p-4 text-body-s text-fg-secondary [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]">
+              <div className="flex items-start gap-2.5 rounded-md bg-subtle p-4 text-body-s text-fg-secondary [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]">
                 <CalendarClock aria-hidden />
-                Dijadwalkan dibahas DPR pada {formatTanggalPanjang(tanggalPembahasan, { hari: true })}.
-              </p>
+                <div className="flex flex-col gap-1">
+                  <p>
+                    Dijadwalkan dibahas {alatKelengkapan ? `di ${alatKelengkapan}` : "DPR"} pada{" "}
+                    {formatTanggalPanjang(tanggalPembahasan, { hari: true })}.
+                  </p>
+                  {catatanDpr && <p className="text-fg">{catatanDpr}</p>}
+                </div>
+              </div>
             )}
             <Input
               label="Tautan hasil pembahasan"

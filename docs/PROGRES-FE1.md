@@ -37,6 +37,19 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - SCR-G03 kini menampilkan alat kelengkapan dan catatan DPR.
 - Catatan backend: `DetailPetisiDto` belum memuat `id` (UUID), sementara `POST /petitions/{id}/supports` memakainya. `TombolDukung` sementara mengirim nomor petisi; perlu dipastikan ke tim BE sebelum rilis.
 
+## Pencocokan layar FE 2 dengan Figma
+
+Semua layar FE 2 (W01 sampai W14, MOD-01, MOD-02, A01 sampai A10, Diskusi, Asisten) dibandingkan berdampingan dengan frame web dan seluler. Yang diperbaiki: W07 baris bagikan, W09 tata letak tanpa menu samping dan tombol seluler, W12/W13 seluler tanpa menu chip, W14 seluler tanpa kartu, A05 urutan kepala halaman, bilah atas warga seluler (lonceng dan menu), foto contoh mock W10/W11.
+
+Perbedaan yang sengaja dibiarkan (urutan sumber: OpenAPI dan perilaku backend > Figma):
+- W03 dan OTP: teks kunci "15 menit" mengikuti backend (`MENIT_KUNCI_WAJAH = 15`), Figma dan PRD menulis 1 jam.
+- W11: sakelar Terima kabar per petisi tetap ada karena diminta brief dan didukung `PATCH /me/supports/{id}`, walau tidak ada di frame.
+- W14: "Anda diajak" bukan "Rani mengajak" karena ringkasan draf tidak memuat nama pembuat (BR-16).
+- A04: kolom Pendukung awal menggantikan Pembuat karena `ButirAntreanDto` tidak memuat pembuat.
+- A06: kolom tenggat petisi yang sudah ditanggapi berisi "—" karena `ButirAntreanInstansiDto` tidak memuat tanggal tanggapan.
+- A07/A08: kolom dan isian Jabatan tidak ada karena `ButirPetugasAdminDto` dan `UndangPetugasDto` tidak memuatnya.
+- W13 seluler: tombol Simpan tetap di bawah semua sakelar (di frame berada di antara dua kelompok).
+
 ## Catatan perbedaan sumber
 
 Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: OpenAPI > Figma > laporan).

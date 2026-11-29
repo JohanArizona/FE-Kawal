@@ -26,7 +26,8 @@ function buat(
   opsi: Partial<PetisiPetugas> & { ambangHariLalu?: number },
 ): PetisiPetugas {
   const ambang = hari(-(opsi.ambangHariLalu ?? 10));
-  const tenggat = new Date(Date.parse(ambang) + 30 * 86_400_000).toISOString();
+  // Tenggat jatuh pukul 23.59.59 WIB (16.59.59 UTC) di hari ke-30 setelah ambang.
+  const tenggat = `${new Date(Date.parse(ambang) + 30 * 86_400_000).toISOString().slice(0, 10)}T16:59:59Z`;
   const sisa = Math.ceil((Date.parse(tenggat) - Date.now()) / 86_400_000);
   const id = `0193a7f2-6000-7000-8000-${String(no).padStart(12, "0")}`;
   const aktif = new Date(Date.parse(ambang) - 70 * 86_400_000).toISOString();

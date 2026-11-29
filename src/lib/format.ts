@@ -57,3 +57,26 @@ export function waktuRelatif(iso: string | null | undefined, sekarang = new Date
   if (hari < 7) return `${hari} hari lalu`;
   return formatTanggal(iso);
 }
+
+/** "2026-12-09T16:59:00Z" -> "9 Desember 2026"; dengan hari: "Rabu, 9 Desember 2026"; dengan jam: "... pukul 23.59 WIB". */
+export function formatTanggalPanjang(
+  iso: string | null | undefined,
+  opsi: { hari?: boolean; jam?: boolean } = {},
+) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const tanggal = new Intl.DateTimeFormat("id-ID", {
+    weekday: opsi.hari ? "long" : undefined,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: ZONA,
+  }).format(d);
+  if (!opsi.jam) return tanggal;
+  const jam = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: ZONA,
+  }).format(d);
+  return `${tanggal} pukul ${jam} WIB`;
+}

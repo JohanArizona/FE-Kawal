@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, Info } from "lucide-react";
 import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/cn";
-import { formatAngka, formatTanggal } from "@/lib/format";
+import { formatAngka, formatTanggal, formatTanggalPanjang } from "@/lib/format";
 import { Button, Card } from "@/components/ui";
 import { BagikanIkon } from "./BagikanIkon";
 import { DukungSementara } from "./SementaraFE2";
@@ -15,16 +15,6 @@ const MENERIMA = ["aktif", "menunggu_tanggapan", "ditanggapi", "dijadwalkan_dpr"
 
 export function menerimaDukungan(d: Detail, sekarang = Date.now()) {
   return MENERIMA.includes(d.status) && (!d.tanggal_tutup || Date.parse(d.tanggal_tutup) > sekarang);
-}
-
-/** Format panjang untuk kalimat: "2 Februari 2027". */
-function tanggalPanjang(iso: string) {
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(iso));
 }
 
 /**
@@ -90,7 +80,7 @@ export function KartuDukungan({
         <p className="flex items-start gap-2.5 rounded-md bg-subtle p-4 text-body-s text-fg-secondary [&_svg]:mt-0.5 [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:stroke-[1.75]">
           <Clock aria-hidden />
           {d.tanggal_tutup
-            ? `Masa dukungan petisi ini telah berakhir pada ${tanggalPanjang(d.tanggal_tutup)}.`
+            ? `Masa dukungan petisi ini telah berakhir pada ${formatTanggalPanjang(d.tanggal_tutup)}.`
             : "Petisi ini tidak lagi menerima dukungan."}
         </p>
       )}

@@ -76,7 +76,11 @@ export function Nav({
   const beranda = peran === "admin" ? "/admin" : peran === "petugas" ? "/instansi" : "/";
 
   const aktif = (href: string) =>
-    href === "/" || href === "/admin" || href === "/instansi" ? path === href : path.startsWith(href);
+    href === "/instansi"
+      ? path === href || path.startsWith("/instansi/petisi")
+      : href === "/" || href === "/admin"
+        ? path === href
+        : path.startsWith(href);
 
   return (
     <header

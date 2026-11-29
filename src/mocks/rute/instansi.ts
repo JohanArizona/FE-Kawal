@@ -15,6 +15,9 @@ const etag = (v: number) => `"v${v}"`;
 function cekPetugas(ctx: Ctx) {
   const tolak = butuhMasuk(ctx, "petugas");
   if (tolak) return { tolak };
+  // Id "lintas-instansi" mensimulasikan petisi milik instansi lain.
+  if (ctx.params.id === "lintas-instansi")
+    return { tolak: galat(403, "AKSES_DITOLAK", "Anda tidak berhak mengakses data ini.") };
   const p = cari(ctx);
   if (!p) return { tolak: galat(404, "TIDAK_DITEMUKAN", "Petisi tidak ditemukan.") };
   return { p };

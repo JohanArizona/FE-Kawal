@@ -11,6 +11,13 @@ export type SesiDaftar = {
   kedaluwarsa_pada: string;
   /** Tujuan setelah akun jadi, dari parameter `lanjut`. */
   lanjut?: string;
+  /**
+   * NIK dan nama yang diisi di langkah 1, dipakai pembaca KTP-el sebagai acuan supaya salah baca
+   * satu-dua karakter tidak menggagalkan langkah 2. Hanya di sessionStorage tab ini (hilang saat tab
+   * ditutup dan dihapus setelah pendaftaran selesai); server tetap mencocokkan sendiri.
+   */
+  nik?: string;
+  nama?: string;
 };
 
 export type SesiMasuk = { email: string; lanjut?: string };

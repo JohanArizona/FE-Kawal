@@ -41,6 +41,62 @@ export async function deskriptorDari(input: HTMLImageElement | HTMLVideoElement 
   return hasil ? Array.from(hasil.descriptor) : null;
 }
 
+/** Potong bagian gambar (dalam pecahan 0..1) lalu perbesar sampai sisi terpanjang `sisi` piksel. */
+function potong(img: HTMLImageElement, x: number, y: number, l: number, t: number, sisi = 1024) {
+  const sw = img.naturalWidth * l;
+  const sh = img.naturalHeight * t;
+  const skala = sisi / Math.max(sw, sh);
+  const kanvas = document.createElement("canvas");
+  kanvas.width = Math.round(sw * skala);
+  kanvas.height = Math.round(sh * skala);
+  const ctx = kanvas.getContext("2d");
+  if (ctx) {
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(
+      img,
+      img.naturalWidth * x,
+      img.naturalHeight * y,
+      sw,
+      sh,
+      0,
+      0,
+      kanvas.width,
+      kanvas.height,
+    );
+  }
+  return kanvas;
+}
+
+/**
+ * Deskriptor wajah dari foto KTP-el. Di foto ponsel, pas foto KTP-el hanya sebagian kecil gambar
+ * sehingga sering tidak terdeteksi bila seluruh foto diperkecil untuk detektor. Dicoba bertahap:
+ * foto penuh (resolusi detektor lebih tinggi, ambang lebih longgar), lalu potongan area tempat
+ * pas foto biasa berada (kanan dan tengah) yang diperbesar.
+ */
+export async function deskriptorKtp(img: HTMLImageElement) {
+  const faceapi = await muatFaceApi();
+  const percobaan: [HTMLImageElement | HTMLCanvasElement, number, number][] = [
+    [img, 512, 0.5],
+    [img, 608, 0.35],
+    [potong(img, 0.5, 0, 0.5, 1), 416, 0.35],
+    [potong(img, 0.15, 0.15, 0.7, 0.7), 512, 0.35],
+    [potong(img, 0.55, 0.2, 0.35, 0.6), 320, 0.3],
+  ];
+  // Cadangan terakhir untuk kartu yang difoto dari jauh: pindai area tengah dalam 3x3 potongan
+  // yang saling tumpang tindih, masing-masing diperbesar.
+  for (let y = 0; y < 3; y++)
+    for (let x = 0; x < 3; x++)
+      percobaan.push([potong(img, 0.15 + x * 0.2, 0.15 + y * 0.2, 0.3, 0.3, 768), 416, 0.3]);
+  for (const [input, inputSize, scoreThreshold] of percobaan) {
+    const hasil = await faceapi
+      .detectSingleFace(input, new faceapi.TinyFaceDetectorOptions({ inputSize, scoreThreshold }))
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+    if (hasil) return Array.from(hasil.descriptor);
+  }
+  return null;
+}
+
 type Titik = { x: number; y: number };
 const jarak = (a: Titik, b: Titik) => Math.hypot(a.x - b.x, a.y - b.y);
 

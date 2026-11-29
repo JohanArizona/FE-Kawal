@@ -12,10 +12,10 @@ import ktpContoh from "./gambar/ktp-contoh.png";
 import { formatJam, useGalatUmum } from "./galat";
 import { JudulAkun } from "./KerangkaAkun";
 import { SesiBerakhir } from "./Memuat";
-import { bacaTeks, siapkanGambar, uraiKtp } from "./ocr";
+import { bacaKtp } from "./ocr";
 import { Peringatan } from "./Peringatan";
 import { bacaSesiDaftar, hapusSesiDaftar } from "./sesi";
-import { deskriptorDari } from "./wajah";
+import { deskriptorKtp } from "./wajah";
 
 const TIPS = [
   "Seluruh sisi KTP-el terlihat, tidak terpotong",
@@ -81,7 +81,7 @@ export function FormKtp() {
     try {
       const img = await muatGambar(foto);
       setStatus("Membaca NIK dan nama…");
-      const { nik, nama } = uraiKtp(await bacaTeks(siapkanGambar(img)));
+      const { nik, nama } = await bacaKtp(img, { nik: sesi?.nik, nama: sesi?.nama }, setStatus);
       if (!nik || !nama) {
         setTahap("pilih");
         setPesan(
@@ -92,7 +92,7 @@ export function FormKtp() {
         return;
       }
       setStatus("Mendeteksi foto wajah pada KTP-el…");
-      const deskriptor = await deskriptorDari(img);
+      const deskriptor = await deskriptorKtp(img);
       if (!deskriptor) {
         setTahap("pilih");
         setPesan("Foto wajah pada KTP-el tidak terdeteksi. Pastikan seluruh KTP-el terlihat jelas.");

@@ -69,7 +69,7 @@ export function FormDaftar({ lanjut }: { lanjut?: string }) {
     setMengirim(true);
     try {
       const hasil = unwrap(await api.POST("/api/v1/auth/register", { body: data }));
-      simpanSesiDaftar({ ...hasil, email: data.email, lanjut });
+      simpanSesiDaftar({ ...hasil, email: data.email, lanjut, nik: data.nik, nama: data.nama });
       router.push("/daftar/ktp");
     } catch (err) {
       setMengirim(false);

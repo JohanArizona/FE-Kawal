@@ -1,0 +1,328 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { use, useEffect, useRef, useState, type ReactNode } from "react";
+import { browser } from "react-dom";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Eye, Info, Loader2, ScanFace } from "lucide-react";
+import { Button, buttonClass } from "@/components/ui";
+import { api } from "@/lib/api/client";
+import { ApiError, unwrap } from "@/lib/api/errors";
+import { cn } from "@/lib/cn";
+import bingkaiOval from "./gambar/bingkai-oval.png";
+import { angkaDetail, formatJam, useGalatUmum } from "./galat";
+import { JudulAkun } from "./KerangkaAkun";
+import { SesiBerakhir } from "./Memuat";
+import { Peringatan } from "./Peringatan";
+import { bacaSesiDaftar, hapusSesiDaftar } from "./sesi";
+import { arahKepala, muatFaceApi, opsiDeteksi, rasioMata } from "./wajah";
+
+type Fase = "menyiapkan" | "aktif" | "mengirim" | "ditolak" | "tanpaKamera" | "gagal" | "terkunci";
+
+const TAHAP = [
+  { label: "Berkedip", ringkas: "Berkedip", instruksi: "Kedipkan mata Anda", ikon: <Eye aria-hidden /> },
+  {
+    label: "Menoleh ke kiri",
+    ringkas: "Kiri",
+    instruksi: "Menoleh ke kiri",
+    ikon: <ArrowLeft aria-hidden />,
+  },
+  {
+    label: "Menoleh ke kanan",
+    ringkas: "Kanan",
+    instruksi: "Menoleh ke kanan",
+    ikon: <ArrowRight aria-hidden />,
+  },
+];
+
+const BATAS_WAKTU_MS = 45_000;
+const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * SCR-W03 · Langkah 3 pendaftaran: swafoto dan liveness sederhana di peramban.
+ * Liveness: berkedip (rasio mata turun lalu naik), menoleh ke satu sisi, lalu ke sisi sebaliknya.
+ * Deskriptor wajah diambil sekali saat wajah menghadap lurus. Video tidak direkam dan tidak dikirim.
+ */
+export function FormSwafoto() {
+  use(browser("Sesi pendaftaran disimpan di sessionStorage, kamera hanya ada di peramban."));
+  const router = useRouter();
+  const galatUmum = useGalatUmum();
+  const [sesi, setSesi] = useState(bacaSesiDaftar);
+  const video = useRef<HTMLVideoElement>(null);
+  const [fase, setFase] = useState<Fase>("menyiapkan");
+  const [langkah, setLangkah] = useState(0);
+  const [adaWajah, setAdaWajah] = useState(false);
+  const [sisa, setSisa] = useState(3);
+  const [pesan, setPesan] = useState<ReactNode>(null);
+  const [jamKunci, setJamKunci] = useState<string | null>(null);
+  const [putaran, setPutaran] = useState(0);
+  const idPendaftaran = sesi?.id_pendaftaran;
+
+  useEffect(() => {
+    if (!idPendaftaran) return;
+    let batal = false;
+    let stream: MediaStream | null = null;
+    const hentikan = () => stream?.getTracks().forEach((t) => t.stop());
+
+    async function kirim(deskriptor: number[]) {
+      setFase("mengirim");
+      try {
+        unwrap(
+          await api.POST("/api/v1/auth/register/{id}/selfie", {
+            params: { path: { id: idPendaftaran! } },
+            body: { deskriptor_wajah: deskriptor, liveness_lolos: true },
+          }),
+        );
+        router.push("/daftar/otp");
+      } catch (err) {
+        if (batal) return;
+        if (!(err instanceof ApiError)) {
+          setFase("gagal");
+          return galatUmum(err);
+        }
+        switch (err.kode) {
+          case "WAJAH_TIDAK_COCOK": {
+            const n = angkaDetail(err, "sisa_percobaan");
+            if (n !== null) setSisa(n);
+            setPesan(
+              `Wajah tidak cocok dengan foto KTP-el.${n !== null ? ` Sisa percobaan ${n}.` : ""} Lepas kacamata, cari tempat yang terang, lalu coba lagi.`,
+            );
+            return setFase("gagal");
+          }
+          case "VERIFIKASI_TERKUNCI":
+            setSisa(0);
+            setJamKunci(formatJam(err.detail?.coba_lagi_pada));
+            return setFase("terkunci");
+          case "OTP_TERLALU_CEPAT":
+            // Wajah cocok dan kode baru saja dikirim sebelumnya.
+            return router.push("/daftar/otp");
+          case "OTP_TERKUNCI": {
+            const jam = formatJam(err.detail?.coba_lagi_pada);
+            setPesan(jam ? `Pengiriman kode terkunci. Silakan coba lagi pukul ${jam} WIB.` : err.message);
+            return setFase("gagal");
+          }
+          case "LAYANAN_TIDAK_TERSEDIA":
+            setPesan("Layanan verifikasi sedang tidak dapat dijangkau. Coba lagi beberapa saat lagi.");
+            return setFase("gagal");
+          case "TIDAK_DITEMUKAN":
+            hapusSesiDaftar();
+            return setSesi(null);
+          default:
+            setFase("gagal");
+            return galatUmum(err);
+        }
+      }
+    }
+
+    async function jalan() {
+      let faceapi: Awaited<ReturnType<typeof muatFaceApi>>;
+      try {
+        [faceapi, stream] = await Promise.all([
+          muatFaceApi(),
+          navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false,
+          }),
+        ]);
+      } catch (e) {
+        if (batal) return;
+        const nama = e instanceof DOMException ? e.name : "";
+        if (nama === "NotAllowedError" || nama === "SecurityError") return setFase("ditolak");
+        if (nama === "NotFoundError" || nama === "OverconstrainedError") return setFase("tanpaKamera");
+        setPesan("Kamera atau model pengenal wajah gagal dimuat. Periksa koneksi internet lalu coba lagi.");
+        return setFase("gagal");
+      }
+      const v = video.current;
+      if (batal || !v) return hentikan();
+      v.srcObject = stream;
+      await v.play().catch(() => {});
+      setFase("aktif");
+
+      const cepat = opsiDeteksi(faceapi, 320);
+      let tahap = 0;
+      let deskriptor: number[] | null = null;
+      let mataMaks = 0;
+      let mataTertutup = false;
+      let arahPertama = 0;
+      const mulai = Date.now();
+
+      while (!batal && tahap < TAHAP.length) {
+        if (Date.now() - mulai > BATAS_WAKTU_MS) {
+          setPesan("Waktu habis. Pastikan wajah terlihat jelas di dalam bingkai, lalu coba lagi.");
+          setFase("gagal");
+          return hentikan();
+        }
+        const h = await faceapi.detectSingleFace(v, cepat).withFaceLandmarks();
+        if (batal) break;
+        setAdaWajah(!!h);
+        if (!h) {
+          await tunggu(120);
+          continue;
+        }
+        const titik = h.landmarks.positions;
+        const arah = arahKepala(titik);
+
+        if (!deskriptor) {
+          // Ambil deskriptor saat wajah menghadap lurus, sebelum tantangan dimulai.
+          if (Math.abs(arah) < 0.08) {
+            const d = await faceapi
+              .detectSingleFace(v, opsiDeteksi(faceapi, 416))
+              .withFaceLandmarks()
+              .withFaceDescriptor();
+            if (d) deskriptor = Array.from(d.descriptor);
+          }
+          await tunggu(60);
+          continue;
+        }
+
+        if (tahap === 0) {
+          const mata = rasioMata(titik);
+          mataMaks = Math.max(mataMaks * 0.98, mata);
+          if (mata < mataMaks * 0.7) mataTertutup = true;
+          else if (mataTertutup && mata > mataMaks * 0.85) tahap = 1;
+        } else if (tahap === 1) {
+          // Sisi mana pun diterima dulu, tahap berikutnya wajib ke sisi sebaliknya.
+          if (Math.abs(arah) > 0.12) {
+            arahPertama = Math.sign(arah);
+            tahap = 2;
+          }
+        } else if (arah * arahPertama < -0.12) {
+          tahap = 3;
+        }
+        setLangkah(tahap);
+        await tunggu(60);
+      }
+
+      hentikan();
+      if (!batal && deskriptor && tahap === TAHAP.length) await kirim(deskriptor);
+    }
+
+    jalan();
+    return () => {
+      batal = true;
+      hentikan();
+    };
+  }, [idPendaftaran, putaran, router, galatUmum]);
+
+  if (!sesi) return <SesiBerakhir />;
+
+  const ulangi = () => {
+    setPesan(null);
+    setLangkah(0);
+    setAdaWajah(false);
+    setFase("menyiapkan");
+    setPutaran((n) => n + 1);
+  };
+
+  const kotakGalat =
+    fase === "ditolak"
+      ? "Izinkan akses kamera di pengaturan peramban untuk melanjutkan verifikasi."
+      : fase === "tanpaKamera"
+        ? "Kamera tidak ditemukan. Gunakan perangkat yang memiliki kamera depan untuk melanjutkan verifikasi."
+        : fase === "terkunci"
+          ? `Verifikasi wajah gagal 3 kali. Silakan coba lagi${jamKunci ? ` pukul ${jamKunci} WIB` : " nanti"}.`
+          : null;
+
+  const instruksi =
+    langkah < TAHAP.length && adaWajah
+      ? TAHAP[langkah]
+      : { instruksi: "Posisikan wajah di dalam bingkai", ikon: <ScanFace aria-hidden /> };
+
+  return (
+    <>
+      <JudulAkun
+        judul="Verifikasi wajah"
+        deskripsi="Ikuti instruksi di layar. Kami mencocokkan wajah Anda dengan foto KTP-el."
+      />
+
+      {kotakGalat ? (
+        <div
+          role="alert"
+          className="flex h-[380px] items-center justify-center rounded-lg border border-brand-muted bg-brand-subtle px-8 text-center text-body-m font-medium text-brand-hover sm:h-[360px]"
+        >
+          <p className="max-w-[360px]">{kotakGalat}</p>
+        </div>
+      ) : (
+        <div className="relative flex h-[380px] items-center justify-center overflow-hidden rounded-lg bg-inverse sm:h-[360px]">
+          <video
+            ref={video}
+            muted
+            playsInline
+            aria-label="Pratinjau kamera depan"
+            className="absolute inset-0 size-full -scale-x-100 object-cover"
+          />
+          <Image src={bingkaiOval} alt="" width={210} height={270} className="relative" priority />
+          {fase === "aktif" && (
+            <p
+              aria-live="polite"
+              className="absolute top-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-label-s whitespace-nowrap text-fg [&_svg]:size-4 [&_svg]:stroke-[1.75]"
+            >
+              {instruksi.ikon}
+              {instruksi.instruksi}
+            </p>
+          )}
+          {(fase === "menyiapkan" || fase === "mengirim") && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-inverse/70 text-label-s text-white">
+              <Loader2 className="size-6 animate-spin stroke-[1.75]" aria-hidden />
+              <span aria-live="polite">
+                {fase === "menyiapkan" ? "Menyiapkan kamera…" : "Mencocokkan wajah…"}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {!kotakGalat && (
+        <ol className="grid grid-cols-3 gap-3" aria-label="Tahap verifikasi wajah">
+          {TAHAP.map((t, i) => {
+            const selesai = i < langkah;
+            const kini = i === langkah && fase === "aktif";
+            return (
+              <li
+                key={t.label}
+                aria-current={kini ? "step" : undefined}
+                className={cn(
+                  "flex min-w-0 items-center gap-2 rounded-md px-3 py-2.5 text-label-s [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
+                  selesai && "bg-success-subtle text-fg [&_svg]:text-success",
+                  kini && "bg-subtle text-fg",
+                  !selesai && !kini && "border border-line text-fg-tertiary",
+                )}
+              >
+                {selesai ? <CheckCircle2 aria-hidden /> : <Clock aria-hidden />}
+                <span className="truncate sm:hidden">{t.ringkas}</span>
+                <span className="truncate max-sm:hidden">{t.label}</span>
+                {selesai && <span className="sr-only">, selesai</span>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {pesan && fase === "gagal" && <Peringatan>{pesan}</Peringatan>}
+
+      <p className="flex items-start gap-2 text-body-s text-fg-secondary">
+        <Info className="mt-0.5 size-4 shrink-0 stroke-[1.75] max-sm:hidden" aria-hidden />
+        {fase === "terkunci"
+          ? "Sisa percobaan 0 dari 3"
+          : `Sisa percobaan: ${sisa}. Setelah 3 kali gagal, verifikasi terkunci 15 menit.`}
+      </p>
+
+      {(fase === "gagal" || fase === "ditolak" || fase === "tanpaKamera") && (
+        <Button size="l" block onClick={ulangi}>
+          Coba lagi
+        </Button>
+      )}
+      {fase === "terkunci" && (
+        <Link href="/daftar/ktp" className={buttonClass({ variant: "outline", size: "l", block: true })}>
+          Kirim ulang foto KTP-el
+        </Link>
+      )}
+
+      <p className="flex items-start gap-2.5 rounded-md bg-subtle p-3.5 text-body-s text-fg-secondary">
+        <Info className="mt-0.5 size-4 shrink-0 stroke-[1.75]" aria-hidden />
+        Wajah tidak cocok? Lepas kacamata dan cari tempat yang terang.
+      </p>
+    </>
+  );
+}

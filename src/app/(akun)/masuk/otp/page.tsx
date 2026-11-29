@@ -1,14 +1,16 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { Suspense } from "react";
+import { OtpMasuk } from "@/components/akun/HalamanOtp";
+import { KerangkaForm } from "@/components/akun/Memuat";
+import { lanjutAman } from "@/components/akun/sesi";
 
-export const metadata = { title: "Verifikasi OTP" };
+export const metadata = { title: "Kode masuk" };
 
-export default function Page() {
+/** SCR-W05 · Masuk, langkah kode OTP. */
+export default async function Page({ searchParams }: PageProps<"/masuk/otp">) {
+  const { lanjut } = await searchParams;
   return (
-    <Placeholder
-      kode="SCR-W04"
-      judul="Verifikasi OTP"
-      pemilik="FE 2"
-      catatan="POST /api/v1/auth/otp/verify dengan tujuan masuk_warga. Di mode mock kodenya 123456."
-    />
+    <Suspense fallback={<KerangkaForm />}>
+      <OtpMasuk lanjut={lanjutAman(typeof lanjut === "string" ? lanjut : undefined)} />
+    </Suspense>
   );
 }

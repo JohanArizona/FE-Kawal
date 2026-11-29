@@ -1,14 +1,25 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { FormPengaturan } from "@/components/akun/FormPengaturan";
+import { apiServer } from "@/lib/api/server";
+import { unwrap } from "@/lib/api/errors";
 
 export const metadata = { title: "Pengaturan Notifikasi" };
 
-export default function Page() {
+/** SCR-W13 · Pengaturan Notifikasi. */
+export default async function Page() {
+  const api = await apiServer();
+  const [pengaturan, dukungan] = await Promise.all([
+    api.GET("/api/v1/me/settings").then(unwrap),
+    api.GET("/api/v1/me/supports", { params: { query: { limit: 50 } } }).then(unwrap),
+  ]);
   return (
-    <Placeholder
-      kode="SCR-W13"
-      judul="Pengaturan Notifikasi"
-      pemilik="FE 2"
-      catatan="GET dan PATCH /api/v1/me/settings"
-    />
+    <>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-h1 max-sm:text-m-h1">Pengaturan notifikasi</h1>
+        <p className="text-body-m text-fg-secondary">
+          Pilih email yang ingin Anda terima. Notifikasi di dalam aplikasi selalu aktif.
+        </p>
+      </div>
+      <FormPengaturan awal={pengaturan} dukungan={dukungan.data} />
+    </>
   );
 }

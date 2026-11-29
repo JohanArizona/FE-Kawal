@@ -1,14 +1,9 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { FormSandiBaru } from "@/components/staf/FormSandiBaru";
 
 export const metadata = { title: "Kata Sandi Baru" };
 
-export default function Page() {
-  return (
-    <Placeholder
-      kode="SCR-A09b"
-      judul="Kata Sandi Baru"
-      pemilik="FE 2"
-      catatan="POST /api/v1/staff/reset-password"
-    />
-  );
+/** SCR-A09b · Kata Sandi Baru (langkah 2 dari 2), dibuka dari tautan email ?token=. */
+export default async function Page({ searchParams }: PageProps<"/admin/atur-sandi">) {
+  const { token } = await searchParams;
+  return <FormSandiBaru dasar="/admin" token={typeof token === "string" ? token : undefined} />;
 }

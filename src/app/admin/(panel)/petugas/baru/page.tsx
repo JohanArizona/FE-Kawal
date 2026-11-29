@@ -1,14 +1,22 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { FormPetugas } from "@/components/staf/FormPetugas";
+import { opsiInstansi } from "@/components/staf/muatPetugas";
+import { IsiAdmin, KepalaHalaman, Panel } from "@/components/staf/PanelAdmin";
 
-export const metadata = { title: "Form Akun Petugas" };
+export const metadata = { title: "Tambah Petugas" };
 
-export default function Page() {
+/** SCR-A08 · Form Akun Petugas (tambah). */
+export default async function Page() {
+  const instansi = await opsiInstansi();
   return (
-    <Placeholder
-      kode="SCR-A08"
-      judul="Form Akun Petugas"
-      pemilik="FE 2"
-      catatan="POST /api/v1/admin/officers"
-    />
+    <IsiAdmin className="gap-5">
+      <Panel className="w-full max-w-[592px] gap-6 p-10 max-sm:p-6">
+        <KepalaHalaman
+          judul="Tambah petugas"
+          deskripsi="Petugas menerima email undangan untuk mengaktifkan akun dan membuat kata sandi."
+          kembali={{ href: "/admin/petugas", label: "Akun petugas" }}
+        />
+        <FormPetugas instansi={instansi} />
+      </Panel>
+    </IsiAdmin>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent } from "react";
-import { AlertTriangle, FileText, Upload as IkonUpload, X } from "lucide-react";
+import { AlertTriangle, FileText, Plus, Upload as IkonUpload, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -9,6 +9,8 @@ import { cn } from "@/lib/cn";
  * judul "Seret foto ke sini atau pilih file", keterangan format dan ukuran.
  * Berkas terpilih tampil sebagai pratinjau 160x120 (gambar) atau kartu nama berkas (PDF) dengan tombol hapus.
  * Komponen terkendali: simpan `berkas` di state induk.
+ * `accept` boleh string ("image/jpeg,image/png") atau array (["image/jpeg", "image/png"]).
+ * Bila `onTolak` diisi, alasan berkas ditolak dikirim ke induk (tampilkan lewat `galat`), bukan ditampilkan sendiri.
  *
  *   const [gambar, setGambar] = useState<File[]>([]);
  *   <Upload label="Gambar pendukung (opsional, maksimal 3)" accept="image/jpeg,image/png"
@@ -20,6 +22,7 @@ export function Upload({
   ukuranMaksMb,
   berkas,
   onChange,
+  onTolak,
   galat,
   label,
   judul,
@@ -27,13 +30,15 @@ export function Upload({
   disabled,
   className,
 }: {
-  /** Daftar tipe MIME atau ekstensi, sama seperti atribut accept, misalnya "image/jpeg,image/png". */
-  accept: string;
+  /** Daftar tipe MIME atau ekstensi, misalnya "image/jpeg,image/png" atau ["image/jpeg", "image/png"]. */
+  accept: string | string[];
   /** Jumlah berkas maksimal. */
   maks: number;
   ukuranMaksMb: number;
   berkas: File[];
   onChange: (berkas: File[]) => void;
+  /** Dipanggil dengan alasan bila ada berkas yang ditolak (format, ukuran, atau jumlah). */
+  onTolak?: (pesan: string) => void;
   /** Pesan galat dari luar, misalnya dari VALIDASI_GAGAL. */
   galat?: string;
   label?: string;
@@ -50,7 +55,15 @@ export function Upload({
   const penuh = sisa <= 0;
   const pesan = galat ?? galatLokal;
 
-  const jenis = useMemo(() => accept.split(",").map((s) => s.trim().toLowerCase()), [accept]);
+  const daftarAccept = Array.isArray(accept) ? accept.join(",") : accept;
+  const jenis = useMemo(
+    () =>
+      daftarAccept
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    [daftarAccept],
+  );
   const formatTampil = useMemo(() => {
     const nama = jenis
       .map((j) => (j.includes("/") ? j.split("/")[1] : j.replace(".", "")))
@@ -77,9 +90,10 @@ export function Upload({
     const sah = masuk.filter((f) => cocok(f) && f.size <= ukuranMaksMb * 1024 * 1024);
     const diambil = sah.slice(0, Math.max(0, sisa));
 
-    if (salahFormat.length) setGalatLokal(`Format berkas harus ${formatTampil}.`);
-    else if (terlaluBesar.length) setGalatLokal(`Ukuran berkas maksimal ${ukuranMaksMb} MB.`);
-    else if (sah.length > diambil.length) setGalatLokal(`Maksimal ${maks} berkas.`);
+    const lapor = (m: string) => (onTolak ? onTolak(m) : setGalatLokal(m));
+    if (salahFormat.length) lapor(`Format berkas harus ${formatTampil}.`);
+    else if (terlaluBesar.length) lapor(`Ukuran berkas maksimal ${ukuranMaksMb} MB.`);
+    else if (sah.length > diambil.length) lapor(`Maksimal ${maks} berkas.`);
     else setGalatLokal(null);
 
     if (diambil.length) onChange([...berkas, ...diambil]);
@@ -106,6 +120,8 @@ export function Upload({
       ? `${sisa} slot tersisa · ${formatTampil} maks. ${ukuranMaksMb} MB`
       : `${formatTampil.replace("/", " atau ")}, maksimal ${ukuranMaksMb} MB`);
 
+  const ringkasSeluler = berkas.length > 0;
+
   return (
     <div className={cn("flex flex-col gap-2.5", className)}>
       {label && (
@@ -130,20 +146,51 @@ export function Upload({
               seret ? "border-line-focus bg-navy-50" : "border-line-strong bg-subtle",
               pesan && "border-brand",
               disabled ? "opacity-50" : "cursor-pointer hover:border-fg-tertiary",
+              // Seluler (frame W08): setelah ada berkas, kotak tambah menjadi petak 100px "+ Tambah".
+              ringkasSeluler &&
+                "max-sm:size-[100px] max-sm:min-h-0 max-sm:min-w-0 max-sm:flex-none max-sm:gap-1 max-sm:rounded-md max-sm:border-solid max-sm:border-line max-sm:bg-white max-sm:p-2",
             )}
           >
-            <span className="inline-flex size-12 items-center justify-center rounded-full bg-white text-fg">
+            <span
+              className={cn(
+                "inline-flex size-12 items-center justify-center rounded-full bg-white text-fg",
+                ringkasSeluler && "max-sm:hidden",
+              )}
+            >
               <IkonUpload className="size-5 stroke-[1.75]" aria-hidden />
             </span>
-            <span className="text-label-m text-fg">
-              {berkas.length > 0 ? (hanyaGambar ? "Tambah gambar" : "Tambah berkas") : teksJudul}
+            {ringkasSeluler && (
+              <Plus className="size-6 stroke-[1.75] text-fg-secondary sm:hidden" aria-hidden />
+            )}
+            <span
+              className={cn(
+                "text-label-m text-fg",
+                ringkasSeluler && "max-sm:text-label-s max-sm:text-fg-secondary",
+              )}
+            >
+              {ringkasSeluler ? (
+                <>
+                  <span className="sm:hidden">Tambah</span>
+                  <span className="max-sm:hidden">{hanyaGambar ? "Tambah gambar" : "Tambah berkas"}</span>
+                </>
+              ) : berkas.length > 0 ? (
+                hanyaGambar ? (
+                  "Tambah gambar"
+                ) : (
+                  "Tambah berkas"
+                )
+              ) : (
+                teksJudul
+              )}
             </span>
-            <span className="text-body-s text-fg-secondary">{teksKeterangan}</span>
+            <span className={cn("text-body-s text-fg-secondary", ringkasSeluler && "max-sm:sr-only")}>
+              {teksKeterangan}
+            </span>
             <input
               ref={input}
               id={id}
               type="file"
-              accept={accept}
+              accept={daftarAccept}
               multiple={maks > 1}
               disabled={disabled}
               aria-invalid={!!pesan || undefined}
@@ -181,7 +228,7 @@ function Pratinjau({ berkas, onHapus }: { berkas: File; onHapus: () => void }) {
   }, [berkas, gambar]);
 
   return (
-    <div className="relative h-[120px] w-[160px] shrink-0 overflow-hidden rounded-md border border-line bg-muted">
+    <div className="relative h-[120px] w-[160px] shrink-0 overflow-hidden rounded-md border border-line bg-muted max-sm:size-[100px]">
       {gambar ? (
         url && (
           // eslint-disable-next-line @next/next/no-img-element

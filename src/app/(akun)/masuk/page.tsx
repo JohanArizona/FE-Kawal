@@ -1,14 +1,19 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { FormMasuk } from "@/components/akun/FormMasuk";
+import { JudulAkun } from "@/components/akun/KerangkaAkun";
+import { lanjutAman } from "@/components/akun/sesi";
 
 export const metadata = { title: "Masuk" };
 
-export default function Page() {
+/** SCR-W05 · Masuk warga. */
+export default async function Page({ searchParams }: PageProps<"/masuk">) {
+  const { lanjut } = await searchParams;
   return (
-    <Placeholder
-      kode="SCR-W05"
-      judul="Masuk"
-      pemilik="FE 2"
-      catatan="POST /api/v1/auth/otp/send dengan tujuan masuk_warga."
-    />
+    <>
+      <JudulAkun
+        judul="Masuk ke Kawal"
+        deskripsi="Tidak perlu kata sandi. Kami kirim kode masuk ke email Anda."
+      />
+      <FormMasuk lanjut={lanjutAman(typeof lanjut === "string" ? lanjut : undefined)} />
+    </>
   );
 }

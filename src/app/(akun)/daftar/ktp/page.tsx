@@ -1,14 +1,18 @@
-import { Placeholder } from "@/components/layout/Placeholder";
+import { Suspense } from "react";
+import { FormKtp } from "@/components/akun/FormKtp";
+import { KerangkaForm } from "@/components/akun/Memuat";
+import { StepperDaftar } from "@/components/akun/StepperDaftar";
 
-export const metadata = { title: "Unggah Foto KTP" };
+export const metadata = { title: "Foto KTP-el" };
 
+/** SCR-W02 · Unggah Foto KTP-el. */
 export default function Page() {
   return (
-    <Placeholder
-      kode="SCR-W02"
-      judul="Unggah Foto KTP"
-      pemilik="FE 2"
-      catatan="OCR dan deskriptor wajah di peramban, lalu POST /api/v1/auth/register/{id}/id-card"
-    />
+    <>
+      <StepperDaftar aktif={2} />
+      <Suspense fallback={<KerangkaForm baris={3} />}>
+        <FormKtp />
+      </Suspense>
+    </>
   );
 }

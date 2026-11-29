@@ -1,5 +1,6 @@
 import { instansi, kategori, petisi } from "../data";
 import { butuhMasuk, galat, json, type Rute } from "../util";
+import { ruteDraf } from "./warga-draf";
 import { petisiSaya, tautanDraf, tokenAcak } from "./warga-toko";
 
 /**
@@ -62,6 +63,7 @@ const MENERIMA = new Set(["aktif", "menunggu_tanggapan", "ditanggapi", "dijadwal
 const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const ruteWarga: Rute[] = [
+  ...ruteDraf,
   [
     "GET",
     "/api/v1/petitions/similar",

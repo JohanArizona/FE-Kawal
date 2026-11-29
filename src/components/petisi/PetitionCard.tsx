@@ -31,7 +31,7 @@ export function PetitionCard({
   return (
     <article
       className={cn(
-        "group relative overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-float",
+        "group relative min-w-0 overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-float",
         ringkas ? "flex items-center gap-4 py-3 pr-5 pl-3" : "flex flex-col",
         className,
       )}
@@ -41,7 +41,7 @@ export function PetitionCard({
         <div className="flex items-center gap-2">
           <StatusTag status={petisi.status} />
           {petisi.dipertimbangkan_dpr && <StatusTag status="dipertimbangkan_dpr" />}
-          <span className="truncate text-label-s text-fg-tertiary">
+          <span className="ml-auto truncate text-label-s text-fg-tertiary">
             {petisi.tanggal_aktif ? `Tayang ${formatTanggal(petisi.tanggal_aktif)}` : petisi.nomor}
           </span>
         </div>

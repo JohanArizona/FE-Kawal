@@ -8,7 +8,7 @@ Screenshot pembanding: `node scripts/tangkap.mjs <path> <nama> [peran]` (hasil d
 - [x] KOMPONEN (Skeleton, Upload, Tabs, Tabel): props sesuai kontrak PEMBAGIAN bagian 6, contoh di /dev/komponen. Tabel jadi daftar kartu di bawah 768px. Upload memvalidasi format, ukuran, dan jumlah sendiri; prop `galat` dari luar menimpa pesan lokal.
 - [x] MOD-03: Keluar di menu akun dan laci seluler membuka Modal Konfirmasi Keluar (web: modal dengan ikon, Batal dan Keluar sebaris; seluler: bottom sheet, Keluar di atas Batal). Tombol Keluar memuat, galat tampil sebagai toast lewat `pesanGalatUmum()` baru di `src/lib/api/errors.ts`. Menu akun OVL-01: Beranda saya, Petisi saya, Petisi yang saya dukung, Pengaturan notifikasi. Laci Guest: tombol "Daftar dengan KTP-el". Modal mendapat prop `ikonDesktopSaja`, judul modal di seluler kini `text-h2` sesuai frame.
 - [x] SCR-G01: Hero merah dengan foto Istana (Nav on-brand otomatis di `/` untuk Guest), kotak cari besar dengan tombol kirim, chip Sedang ramai dari `topik_ramai`, pita berjalan "Baru dijawab" dari `/petitions/responded`, Sedang dikawal (1 kartu besar + 3 kecil, tanpa nomor), Cara kerja, ajakan Buat petisi. Kerangka memuat lewat Suspense, galat lewat komponen baru `GalatMuat`. Data mock publik di `src/mocks/data-publik.ts`, foto contoh di `public/contoh`.
-- [ ] SCR-G02
+- [x] SCR-G02: Jelajah petisi di `/petisi`. Kotak cari (filter lain ikut terkirim), chip Kategori/Instansi/Status dan Urutkan sebagai menu tautan (semua di URL), "Menampilkan 1–12 dari N", grid 12 kartu, Pagination di desktop dan "Muat N petisi lagi" di seluler (diuji: 12 → 18). Keadaan memuat (kerangka), kosong ("Belum ada petisi yang cocok." + Hapus filter/Buat petisi), VALIDASI_GAGAL, dan galat server. Sekalian diperbaiki: kartu petisi meluber di 390 (`min-w-0`) dan OtpInput terlalu lebar di 390.
 - [ ] MOD-09
 - [ ] SCR-W00
 - [ ] MOD-08
@@ -40,4 +40,7 @@ Perbedaan brief, Figma, dan kontrak API beserta keputusan yang diambil (urutan: 
 - SCR-G01: `BerandaDto` tidak punya data pita "Baru dijawab". Diambil dari `GET /petitions/responded?per_page=6`.
 - SCR-G01: foto hero dari Figma berlisensi CC BY-SA 4.0, jadi kredit ditampilkan kecil di pojok hero.
 - Dev server: HMR sisi server kadang tidak memperbarui komponen klien yang di-SSR sehingga muncul hydration mismatch. Restart `npm run dev` menyelesaikannya.
-- Halaman /dev/komponen di lebar 390 melebar 10px (lebar halaman 400). Perlu dicek sumbernya di MOD-03 atau sesudahnya.
+- Halaman /dev/komponen di lebar 390 melebar 10px: penyebabnya OtpInput 6x56px, sudah diperbaiki di SCR-G02.
+- SCR-G02: kartu di Figma menulis "Dibuat {tanggal}", tetapi `RingkasanPetisiDto` hanya punya `tanggal_aktif` (waktu petisi aktif). Ditampilkan "Tayang {tanggal}" supaya sesuai data.
+- SCR-G02: Figma seluler memakai "Muat 12 petisi lagi", brief menyebut Pagination. Mengikuti Figma di seluler, Pagination di desktop.
+- SCR-G02: chip filter seluler membuka MOD-09 (dipasang di tugas MOD-09).

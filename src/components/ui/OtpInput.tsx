@@ -30,7 +30,7 @@ export function OtpInput({
   };
 
   return (
-    <div role="group" aria-label={label} className="flex gap-2">
+    <div role="group" aria-label={label} className="flex max-w-full gap-2">
       {digit.map((c, i) => (
         <input
           key={i}
@@ -43,7 +43,7 @@ export function OtpInput({
           maxLength={1}
           value={c.trim()}
           className={cn(
-            "size-14 rounded-md bg-white text-center text-number-xl text-fg outline-none focus:border-line-focus",
+            "h-14 w-14 min-w-0 shrink rounded-md bg-white text-center text-number-xl text-fg outline-none focus:border-line-focus",
             error ? "border-[1.5px] border-brand" : "border border-line-strong",
           )}
           onChange={(e) => {

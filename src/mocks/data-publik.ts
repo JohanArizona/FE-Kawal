@@ -13,6 +13,14 @@ const k = (kode: string) => kategori.find((x) => x.kode === kode) ?? { kode, nam
 const i = (kode: string, nama?: string) =>
   instansi.find((x) => x.kode === kode) ?? { kode, nama: nama ?? kode };
 
+const NAMA_INSTANSI: Record<string, string> = {
+  kemenag: "Kementerian Agama",
+  bpom: "Badan Pengawas Obat dan Makanan",
+  atrbpn: "Kementerian ATR/BPN",
+  komdigi: "Kementerian Komunikasi dan Digital",
+  polri: "Kepolisian Negara RI",
+};
+
 const GAMBAR: Record<string, string> = {
   "KWL-2026-000412": "/contoh/kios.jpg",
   "KWL-2026-000351": "/contoh/sampah.jpg",
@@ -45,6 +53,111 @@ const tambahan: S["RingkasanPetisiDto"][] = [
     tanggal_aktif: "2026-07-27T03:00:00Z",
     tanggal_tutup: "2027-01-27T16:59:59Z",
   },
+  ...(
+    [
+      [
+        "000388",
+        "Turunkan harga obat kronis di apotek mitra BPJS",
+        "menunggu_tanggapan",
+        "kesehatan",
+        "kemenkes",
+        12_480,
+        "/contoh/kios.jpg",
+        "2026-05-31",
+      ],
+      [
+        "000372",
+        "Tambah perjalanan KRL Rangkasbitung pada jam sibuk",
+        "aktif",
+        "transportasi",
+        "kemenhub",
+        6_102,
+        "/contoh/bus.jpg",
+        "2026-08-25",
+      ],
+      [
+        "000366",
+        "Hentikan penghapusan tenaga honorer guru madrasah",
+        "menunggu_tanggapan",
+        "pendidikan",
+        "kemenag",
+        15_877,
+        "/contoh/mahasiswa.jpg",
+        "2026-04-08",
+      ],
+      [
+        "000359",
+        "Wajibkan label gizi pada jajanan sekolah",
+        "aktif",
+        "kesehatan",
+        "bpom",
+        4_390,
+        "/contoh/kios.jpg",
+        "2026-09-01",
+      ],
+      [
+        "000347",
+        "Percepat sertifikat tanah warga terdampak jalan tol",
+        "aktif",
+        "layanan_publik",
+        "atrbpn",
+        3_208,
+        null,
+        "2026-09-07",
+      ],
+      [
+        "000343",
+        "Gratiskan legalisir ijazah secara daring",
+        "aktif",
+        "pendidikan",
+        "kemendikdasmen",
+        2_950,
+        "/contoh/mahasiswa.jpg",
+        "2026-09-13",
+      ],
+      [
+        "000339",
+        "Perketat pengawasan pinjaman daring ilegal",
+        "ditanggapi",
+        "layanan_publik",
+        "komdigi",
+        108_400,
+        null,
+        "2026-02-22",
+      ],
+      [
+        "000325",
+        "Sediakan air minum gratis di sekolah negeri",
+        "aktif",
+        "pendidikan",
+        "kemendikdasmen",
+        1_840,
+        null,
+        "2026-10-02",
+      ],
+      [
+        "000312",
+        "Perpanjang masa berlaku SIM menjadi 10 tahun",
+        "aktif",
+        "layanan_publik",
+        "polri",
+        5_560,
+        "/contoh/bus.jpg",
+        "2026-08-18",
+      ],
+    ] as const
+  ).map(([nomor, judul, status, kat, ins, jumlah, gambar, aktif]): S["RingkasanPetisiDto"] => ({
+    nomor: `KWL-2026-${nomor}`,
+    judul,
+    status,
+    kategori: k(kat),
+    instansi: i(ins, NAMA_INSTANSI[ins]),
+    jumlah_dukungan: jumlah,
+    dipertimbangkan_dpr: false,
+    gambar_utama: gambar,
+    tanggal_aktif: `${aktif}T03:00:00Z`,
+    tanggal_tutup: new Date(new Date(`${aktif}T16:59:59Z`).getTime() + 182 * 86_400_000).toISOString(),
+  })),
 ];
 
 /** Semua petisi publik untuk mock FE 1: data bersama ditambah contoh di atas, lengkap dengan gambar. */

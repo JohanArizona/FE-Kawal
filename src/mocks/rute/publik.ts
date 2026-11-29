@@ -28,7 +28,7 @@ export const rutePublik: Rute[] = [
       const per = Math.min(50, Math.max(1, Number(query.get("per_page") ?? 12)));
       let data = petisi.filter(
         (p) =>
-          (!q || p.judul.toLowerCase().includes(q)) &&
+          (!q || `${p.judul} ${p.instansi.nama} ${p.kategori.nama}`.toLowerCase().includes(q)) &&
           (!cat || p.kategori.kode === cat) &&
           (!ag || p.instansi.kode === ag) &&
           (!st || p.status === st),

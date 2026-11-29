@@ -2,12 +2,15 @@
 // Pakai: node scripts/tangkap.mjs <path> [nama] [peran] [--aksi=klik:selector]
 //   node scripts/tangkap.mjs / beranda
 //   node scripts/tangkap.mjs / linimasa warga
+//   node scripts/tangkap.mjs / bagikan warga '--klik=article button:has-text("Bagikan")' --layar
 // Hasil disimpan di .tangkapan/ (di-gitignore). Butuh `npm run dev` berjalan.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
 const [path = "/", nama = "halaman", peran, ...lain] = process.argv.slice(2);
 const aksi = lain.filter((a) => a.startsWith("--klik=")).map((a) => a.slice(7));
+// --layar: tangkap sebatas viewport (untuk modal dan elemen fixed), bukan seluruh halaman.
+const layar = lain.includes("--layar");
 const dasar = process.env.DASAR ?? "http://localhost:3000";
 mkdirSync(".tangkapan", { recursive: true });
 
@@ -39,7 +42,7 @@ for (const [lebar, tinggi, label] of [
       .catch(() => {});
   }
   const file = `.tangkapan/${nama}-${label}.png`;
-  await page.screenshot({ path: file, fullPage: true });
+  await page.screenshot({ path: file, fullPage: !layar });
   console.log(file, galat.length ? `GALAT: ${galat.join(" | ")}` : "");
   await ctx.close();
 }

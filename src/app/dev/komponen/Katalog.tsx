@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRight, Lock, Plus } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
+import { ModalBagikan } from "@/components/petisi/ModalBagikan";
+import { ModalSaring } from "@/components/petisi/ModalSaring";
 import { PetitionCard } from "@/components/petisi/PetitionCard";
 import {
   Avatar,
@@ -54,6 +56,9 @@ export function Katalog() {
   const [modal, setModal] = useState(false);
   const [otp, setOtp] = useState("");
   const [gambar, setGambar] = useState<File[]>([]);
+  const [bagikan, setBagikan] = useState(false);
+  const [saring, setSaring] = useState(false);
+  const [nilaiSaring, setNilaiSaring] = useState<Record<string, string>>({ category: "", sort: "newest" });
   const [dokumen, setDokumen] = useState<File[]>([]);
 
   return (
@@ -290,6 +295,49 @@ export function Katalog() {
 
       <Bagian judul="Pagination" kode="<Pagination halaman total ukuran href={(h) => `/petisi?page=${h}`} />">
         <Pagination halaman={2} total={140} ukuran={12} href={(h) => `/dev/komponen?page=${h}`} />
+      </Bagian>
+
+      <Bagian
+        judul="Modal Bagikan (MOD-08) dan Modal Saring (MOD-09)"
+        kode="<ModalBagikan open onClose url judul />  <ModalSaring open onClose grup nilai onTerapkan />"
+      >
+        <Button variant="outline" onClick={() => setBagikan(true)}>
+          Buka Modal Bagikan
+        </Button>
+        <Button variant="outline" onClick={() => setSaring(true)}>
+          Buka Modal Saring
+        </Button>
+        <code className="self-center text-body-s text-fg-secondary">
+          nilai: {JSON.stringify(nilaiSaring)}
+        </code>
+        <ModalBagikan
+          open={bagikan}
+          onClose={() => setBagikan(false)}
+          url="https://kawal.site/petisi/KWL-2026-000412"
+          judul="Hapus syarat batas usia pada lowongan kerja"
+        />
+        <ModalSaring
+          open={saring}
+          onClose={() => setSaring(false)}
+          nilai={nilaiSaring}
+          onTerapkan={setNilaiSaring}
+          grup={[
+            {
+              nama: "Kategori",
+              kunci: "category",
+              semua: "Semua",
+              opsi: kategori.map((k) => ({ value: k.kode, label: k.nama })),
+            },
+            {
+              nama: "Urutkan",
+              kunci: "sort",
+              opsi: [
+                { value: "newest", label: "Terbaru" },
+                { value: "most_supported", label: "Dukungan terbanyak" },
+              ],
+            },
+          ]}
+        />
       </Bagian>
 
       <Bagian judul="Skeleton" kode='<Skeleton className="h-6 w-2/3" />'>

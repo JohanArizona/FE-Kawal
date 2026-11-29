@@ -63,7 +63,7 @@ export function MenuSaya({ profil }: { profil: Profil }) {
                   href={m.href}
                   aria-current={kini ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-body-s whitespace-nowrap transition-colors [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
+                    "relative flex items-center gap-2.5 rounded-md px-3 py-2.5 text-body-s whitespace-nowrap transition-colors [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
                     kini ? "bg-white font-medium text-fg" : "text-fg-secondary hover:bg-white hover:text-fg",
                     "max-lg:rounded-full max-lg:border max-lg:border-line max-lg:bg-white",
                     kini && "max-lg:border-inverse",

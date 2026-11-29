@@ -16,7 +16,7 @@ import { JudulAkun } from "./KerangkaAkun";
 import { SesiBerakhir } from "./Memuat";
 import { Peringatan } from "./Peringatan";
 import { bacaSesiDaftar, hapusSesiDaftar } from "./sesi";
-import { arahKepala, muatFaceApi, opsiDeteksi, rasioMata } from "./wajah";
+import { arahKepala, awalLiveness, majukanLiveness, muatFaceApi, opsiDeteksi, rasioMata } from "./wajah";
 
 type Fase = "menyiapkan" | "aktif" | "mengirim" | "ditolak" | "tanpaKamera" | "gagal" | "terkunci";
 
@@ -41,8 +41,9 @@ const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * SCR-W03 · Langkah 3 pendaftaran: swafoto dan liveness sederhana di peramban.
- * Liveness: berkedip (rasio mata turun lalu naik), menoleh ke satu sisi, lalu ke sisi sebaliknya.
- * Deskriptor wajah diambil sekali saat wajah menghadap lurus. Video tidak direkam dan tidak dikirim.
+ * Liveness: berkedip (rasio mata turun lalu naik), menoleh ke satu sisi, lalu ke sisi sebaliknya
+ * (logika di majukanLiveness, wajah.ts). Deskriptor wajah diambil sekali saat wajah cukup lurus,
+ * tanpa menahan tantangan. Video tidak direkam dan tidak dikirim.
  */
 export function FormSwafoto() {
   use(browser("Sesi pendaftaran disimpan di sessionStorage, kamera hanya ada di peramban."));
@@ -53,6 +54,7 @@ export function FormSwafoto() {
   const [fase, setFase] = useState<Fase>("menyiapkan");
   const [langkah, setLangkah] = useState(0);
   const [adaWajah, setAdaWajah] = useState(false);
+  const [perluLurus, setPerluLurus] = useState(false);
   const [sisa, setSisa] = useState(3);
   const [pesan, setPesan] = useState<ReactNode>(null);
   const [jamKunci, setJamKunci] = useState<string | null>(null);
@@ -139,15 +141,14 @@ export function FormSwafoto() {
       await v.play().catch(() => {});
       setFase("aktif");
 
-      const cepat = opsiDeteksi(faceapi, 320);
-      let tahap = 0;
+      // Pelacak ringan (224) supaya bingkai cukup rapat untuk menangkap kedipan (0,1 sampai 0,3 detik).
+      const cepat = opsiDeteksi(faceapi, 224);
+      let k = awalLiveness();
       let deskriptor: number[] | null = null;
-      let mataMaks = 0;
-      let mataTertutup = false;
-      let arahPertama = 0;
+      let wajahPertama = 0;
       const mulai = Date.now();
 
-      while (!batal && tahap < TAHAP.length) {
+      while (!batal) {
         if (Date.now() - mulai > BATAS_WAKTU_MS) {
           setPesan("Waktu habis. Pastikan wajah terlihat jelas di dalam bingkai, lalu coba lagi.");
           setFase("gagal");
@@ -157,45 +158,34 @@ export function FormSwafoto() {
         if (batal) break;
         setAdaWajah(!!h);
         if (!h) {
-          await tunggu(120);
+          await tunggu(80);
           continue;
         }
         const titik = h.landmarks.positions;
         const arah = arahKepala(titik);
+        wajahPertama ||= Date.now();
 
-        if (!deskriptor) {
-          // Ambil deskriptor saat wajah menghadap lurus, sebelum tantangan dimulai.
-          if (Math.abs(arah) < 0.08) {
-            const d = await faceapi
-              .detectSingleFace(v, opsiDeteksi(faceapi, 416))
-              .withFaceLandmarks()
-              .withFaceDescriptor();
-            if (d) deskriptor = Array.from(d.descriptor);
-          }
-          await tunggu(60);
-          continue;
+        // Deskriptor diambil sekali saat wajah cukup lurus dan mata terbuka, tanpa menahan tantangan.
+        // Kamera yang agak menyamping tetap diterima setelah 3 detik bila kemiringannya masih wajar.
+        const cukupLurus =
+          Math.abs(arah) < 0.15 || (Date.now() - wajahPertama > 3000 && Math.abs(arah) < 0.3);
+        if (!deskriptor && !k.mataTertutup && k.tahap !== 1 && k.tahap !== 2 && cukupLurus) {
+          const d = await faceapi
+            .detectSingleFace(v, opsiDeteksi(faceapi, 416))
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+          if (d) deskriptor = Array.from(d.descriptor);
         }
 
-        if (tahap === 0) {
-          const mata = rasioMata(titik);
-          mataMaks = Math.max(mataMaks * 0.98, mata);
-          if (mata < mataMaks * 0.7) mataTertutup = true;
-          else if (mataTertutup && mata > mataMaks * 0.85) tahap = 1;
-        } else if (tahap === 1) {
-          // Sisi mana pun diterima dulu, tahap berikutnya wajib ke sisi sebaliknya.
-          if (Math.abs(arah) > 0.12) {
-            arahPertama = Math.sign(arah);
-            tahap = 2;
-          }
-        } else if (arah * arahPertama < -0.12) {
-          tahap = 3;
-        }
-        setLangkah(tahap);
-        await tunggu(60);
+        k = majukanLiveness(k, rasioMata(titik), arah);
+        setLangkah(k.tahap);
+        setPerluLurus(k.tahap === TAHAP.length && !deskriptor);
+        if (k.tahap === TAHAP.length && deskriptor) break;
+        await tunggu(20);
       }
 
       hentikan();
-      if (!batal && deskriptor && tahap === TAHAP.length) await kirim(deskriptor);
+      if (!batal && deskriptor && k.tahap === TAHAP.length) await kirim(deskriptor);
     }
 
     jalan();
@@ -210,6 +200,7 @@ export function FormSwafoto() {
   const ulangi = () => {
     setPesan(null);
     setLangkah(0);
+    setPerluLurus(false);
     setAdaWajah(false);
     setFase("menyiapkan");
     setPutaran((n) => n + 1);
@@ -225,9 +216,11 @@ export function FormSwafoto() {
           : null;
 
   const instruksi =
-    langkah < TAHAP.length && adaWajah
-      ? TAHAP[langkah]
-      : { instruksi: "Posisikan wajah di dalam bingkai", ikon: <ScanFace aria-hidden /> };
+    perluLurus && adaWajah
+      ? { instruksi: "Hadapkan wajah lurus ke kamera", ikon: <ScanFace aria-hidden /> }
+      : langkah < TAHAP.length && adaWajah
+        ? TAHAP[langkah]
+        : { instruksi: "Posisikan wajah di dalam bingkai", ikon: <ScanFace aria-hidden /> };
 
   return (
     <>

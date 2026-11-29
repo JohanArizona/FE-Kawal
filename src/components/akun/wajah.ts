@@ -117,3 +117,54 @@ export function arahKepala(p: Titik[]) {
   const lebar = kanan.x - kiri.x || 1;
   return (p[30].x - (kiri.x + kanan.x) / 2) / lebar;
 }
+
+/** Keadaan tantangan liveness: 0 berkedip, 1 menoleh ke satu sisi, 2 menoleh ke sisi sebaliknya, 3 selesai. */
+export type KeadaanLiveness = {
+  tahap: number;
+  /** Rasio mata terbuka tertinggi belakangan ini (menurun pelan supaya mengikuti jarak wajah). */
+  mataMaks: number;
+  mataTertutup: boolean;
+  arahPertama: number;
+  /** Arah kepala saat menghadap kamera (dirata-rata di tahap berkedip), acuan untuk menoleh. */
+  arahDasar: number | null;
+};
+
+export const awalLiveness = (): KeadaanLiveness => ({
+  tahap: 0,
+  mataMaks: 0,
+  mataTertutup: false,
+  arahPertama: 0,
+  arahDasar: null,
+});
+
+/** Ambang tantangan, dipisah supaya mudah disetel. */
+export const AMBANG_LIVENESS = { tutup: 0.75, buka: 0.85, toleh: 0.12 };
+
+/**
+ * Majukan tantangan liveness dengan satu bingkai video.
+ * Berkedip: rasio mata turun di bawah 75% dari puncaknya lalu naik lagi di atas 85%.
+ * Menoleh: arah kepala bergeser lebih dari 0,12 dari posisi saat menghadap kamera ke satu sisi,
+ * lalu ke sisi sebaliknya. Diukur relatif supaya kamera yang terpasang agak menyamping tidak
+ * membuat getaran kecil terhitung sebagai menoleh.
+ */
+export function majukanLiveness(k: KeadaanLiveness, mata: number, arah: number): KeadaanLiveness {
+  const n = { ...k };
+  const toleh = arah - (n.arahDasar ?? 0);
+  if (n.tahap === 0) {
+    n.arahDasar = n.arahDasar === null ? arah : n.arahDasar * 0.9 + arah * 0.1;
+    n.mataMaks = Math.max(n.mataMaks * 0.995, mata);
+    if (mata < n.mataMaks * AMBANG_LIVENESS.tutup) n.mataTertutup = true;
+    else if (n.mataTertutup && mata > n.mataMaks * AMBANG_LIVENESS.buka) {
+      n.tahap = 1;
+      n.mataTertutup = false;
+    }
+  } else if (n.tahap === 1) {
+    if (Math.abs(toleh) > AMBANG_LIVENESS.toleh) {
+      n.arahPertama = Math.sign(toleh);
+      n.tahap = 2;
+    }
+  } else if (n.tahap === 2 && toleh * n.arahPertama < -AMBANG_LIVENESS.toleh) {
+    n.tahap = 3;
+  }
+  return n;
+}

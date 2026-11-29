@@ -28,7 +28,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${geist.variable}`}>
+    // suppressHydrationWarning hanya berlaku untuk atribut <html> itu sendiri: ekstensi peramban
+    // (mis. data-sc-extension) sering menambah atribut di sini sebelum React selesai memuat.
+    <html lang="id" className={`${jakarta.variable} ${geist.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh bg-white">
         <a
           href="#isi"

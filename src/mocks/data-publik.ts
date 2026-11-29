@@ -191,7 +191,7 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     sikap: "ditindaklanjuti",
     jumlah_dukungan: 31_208,
     dipertimbangkan_dpr: false,
-    gambar_utama: null,
+    gambar_utama: "/contoh/kios.jpg",
     terbit_pada: "2026-11-25T03:00:00Z",
   },
   {
@@ -204,7 +204,7 @@ export const petisiDitanggapi: S["ButirPetisiDitanggapiDto"][] = [
     sikap: "dipertimbangkan",
     jumlah_dukungan: 18_744,
     dipertimbangkan_dpr: false,
-    gambar_utama: null,
+    gambar_utama: "/gambar/hero-istana.jpg",
     terbit_pada: "2026-11-22T03:00:00Z",
   },
   {

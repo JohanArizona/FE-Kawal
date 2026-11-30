@@ -18,11 +18,11 @@ export function Hero() {
       />
       {/*
         Hero memenuhi layar pertama bersama bilah atas dan pita "Baru dijawab" (frame G01 web dan seluler):
-        tinggi = 100svh - bilah atas (64/80px) - pita (52/60px). svh dipakai supaya tetap pas saat bilah
+        tinggi = 100svh - bilah atas (64/80px + garis 1px) - pita (52/60px). svh dipakai supaya tetap pas saat bilah
         alamat peramban seluler muncul atau tersembunyi. Batas minimum menjaga isi tidak terpotong di
         layar pendek atau saat ponsel diputar.
       */}
-      <div className="kontainer flex min-h-[max(440px,calc(100svh-116px))] flex-col items-center justify-center gap-8 py-16 text-center lg:min-h-[max(600px,calc(100svh-140px))] lg:gap-10 lg:py-20">
+      <div className="kontainer flex min-h-[max(440px,calc(100svh-117px))] flex-col items-center justify-center gap-8 py-16 text-center lg:min-h-[max(600px,calc(100svh-141px))] lg:gap-10 lg:py-20">
         <h1 className="max-w-[640px] text-m-display lg:text-display-xl">Apa yang ingin kamu kawal?</h1>
         <SearchBox
           size="hero"
